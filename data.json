@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-04T21:27:21",
+  "updated_at": "2026-12-04T23:04:37",
   "site_title": "AI Agent 面试复盘与项目展示站",
   "site_subtitle": "名词解释全解 · 项目架构展示 · 面试高频自测 · 力扣刷题记录",
   "categories": [
@@ -8,7 +8,7 @@
       "id": "glossary",
       "name": "名词解释",
       "icon": "book",
-      "description": "项目涉及的 23 个核心技术名词全解：顶部均标明所属模块与源码位置，配大白话直觉、算账案例与面试追问",
+      "description": "项目涉及的 25 个核心技术名词全解：顶部均标明所属模块与源码位置，配大白话直觉、算账案例与面试追问",
       "sections": []
     },
     {
@@ -33,7 +33,7 @@
       "id": "project2",
       "name": "项目 2",
       "icon": "cpu",
-      "description": "PaperQA2 科研文献问答与创新性查重 Agent：双模型混合检索、三级摘要与反幻觉护栏；16 篇项目介绍、29 道面试复习题",
+      "description": "PaperQA2 科研文献问答与创新性查重 Agent：双模型混合检索、三级摘要与反幻觉护栏；16 篇项目介绍、32 道面试复习题",
       "sections": [
         {
           "id": "overview",
@@ -1850,6 +1850,102 @@
         "Tantivy",
         "BM25",
         "物理页码溯源",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04"
+    },
+    {
+      "id": "gl-24",
+      "category": "glossary",
+      "section": "",
+      "title": "BM25（Best Matching 25：经典关键词相关性打分算法）",
+      "question": "什么是 BM25？它比普通词频统计（TF-IDF）强在哪？在科研 RAG 里和向量检索是什么关系？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）链路一 `paper_search` 使用的 **Tantivy 全文倒排索引**底层核心打分算法。\n\n### 1. 一句话直觉\nBM25 是搜索引擎界最经典的**关键词相关性打分公式**，本质上是**“升级版 TF-IDF”**——专门用来判断“这篇文档和用户的查询词到底有多匹配”。\n\n### 2. 三大核心设计（面试不背公式，讲清这 3 点即满分）\n1. **稀有词更值钱（IDF 逆文档频率）**：80 篇论文里 75 篇都有 `method / network`，命中几乎不加分；只有 3 篇出现的 `MambaHSI / τ0=0.5` 命中一次加超高分。\n2. **词频“饱和封顶”（TF Saturation，区别老版 TF-IDF 的核心）**：一篇论文出现 5 次 `Mamba` 就已经很相关了，出现 50 次不代表相关性是 5 次的 10 倍。BM25 用参数 `k1` 让词频加分随次数增加边际递减并趋于上限，防止堆砌关键词刷分。\n3. **文档长度归一化（Length Normalization）**：30 页长综述天然比 4 页短论文更容易碰巧含更多词。BM25 用 `当前文档长度 / 语料平均长度`（参数 `b` 控制力度）修正：命中相同次数时，短小精悍的文档得分更高。\n\n### 3. BM25 vs 向量检索（Dense Embedding）对比\n| 维度 | BM25（关键词 / 倒排索引） | 向量检索（Dense Embedding） |\n|---|---|---|\n| **最强项** | **精确命中专有名词**：模型缩写（`MambaHSI`）、超参（`τ0=0.5`）、DOI、数据集名 | **跨表达 / 跨语言语义理解**：中文“降低显存占用”能命中英文 `memory-efficient` |\n| **最大短板** | 不懂同义词、不跨语言（搜“剪枝”搜不到只写 `pruning` 的段落） | 对精确编号、生僻专有缩写不够敏感 |\n| **速度成本** | 纯本地 CPU 毫秒级，零 API 费 | 需调 Embedding 模型，有计算/API 成本 |\n\n### 4. 在项目 2 中的落地与面试应答\n“我们在 PaperQA2 中采用**优势互补的混合检索**：链路一先用 Tantivy 的 **BM25** 毫秒级粗筛 Top-8 篇含关键术语的本地 PDF，再用百炼 1024 维**向量检索**做语义精捞；链路三查重则直接做 **0.78 向量相似度 + 0.22 语料级 IDF 词覆盖**混合打分，既跨中英文抓语义，又不错过关键方法名和专有术语。”",
+      "tags": [
+        "BM25",
+        "Tantivy",
+        "混合检索",
+        "RAG",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04"
+    },
+    {
+      "id": "gl-25",
+      "category": "glossary",
+      "section": "",
+      "title": "向量大模型内部运转原理 & Embedding 与向量的关系（大白话版）",
+      "question": "向量大模型内部是如何运转的？Embedding 和向量有什么关系？为什么叫 Embedding（嵌入），又为什么能跨中英文检索？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）使用百炼 `text-embedding-v4`（1024 维）将中文研究想法与英文 PDF 分块映射到同一语义空间。\n\n### 1. 为什么叫 Embedding（“嵌入”）？它和向量是什么关系？\n- **痛点**：计算机里的原始文字只是离散编号（如词表里“猫”=3012、“狗”=8821），编号之间没有数学远近含义。\n- **Embedding（嵌入）**：把离散的文字**“嵌入”到一个连续的高维几何空间（如 1024 维坐标系）**中，让每段话变成空间里的一个坐标点——**语义越相近的两段话，坐标点离得越近**。\n- **关系**：**向量（Vector）**是它的数学形态（一串 1024 个浮点数 `[0.02, -0.15, ...]`）；**Embedding** 既指“文字 → 语义坐标点”的映射过程，也常直接代指映射出来的这串带语义的向量。\n\n### 2. 向量大模型内部运转 4 步法\n1. **分词（Tokenize）**：把整段话切成一个个 Token 编号。\n2. **多层 Transformer 注意力编码（Self-Attention）**：不像聊天模型那样“逐字往外吐”，向量模型让句子里所有词**互相看一遍**，把上下文语义融入每个词的表示中（因此“苹果发新芯片”和“苹果很甜”里的“苹果”算出的表示完全不同）。\n3. **池化（Pooling）+ L2 归一化**：把几十上百个词的表示聚合成**唯一一条固定长度（1024 维）的向量**（常见为 Mean Pooling 取均值或取末尾特殊 Token），再把向量长度缩成 `1`（L2 归一化），后续算余弦相似度直接做点积 `query_vecs @ unit_vec` 即可，极快。\n4. **跨中英文能力的来源（对比学习 Contrastive Learning）**：训练阶段用海量**正样本对**（如“中文问题 + 对应英文论文段落”）和**负样本**（无关段落），通过 **InfoNCE 损失函数**不断把正样本坐标拉近、负样本坐标推远——所以我们在项目 2 里可以直接拿中文 Idea 去匹配英文 PDF 原文。\n\n### 3. 面试高频追问\n- **L2 归一化后为什么点积等于余弦相似度？** 因为余弦相似度 $= (A \\cdot B) / (|A||B|)$，归一化后 $|A|=|B|=1$，直接算矩阵乘法 `query_vecs @ unit_vec` 就是余弦相似度，大幅提速。",
+      "tags": [
+        "Embedding",
+        "向量模型",
+        "对比学习",
+        "Transformer",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04"
+    },
+    {
+      "id": "p2-iv-29",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q22（科磕高频追问）：线上数据本身不准（假论文/题摘不符/429 崩溃）怎么办？全项目到底做了哪些校验防御？",
+      "question": "1) 批量入库遇到 429 崩溃到底是怎么修的？2) 你们项目从头到尾真实做过哪些校验与防御？3) 如果线上源本身返回假论文、错标题、或题目和摘要对不上，你们有检查吗、怎么演进？",
+      "answer": "### 一、大白话讲透「429 崩溃」修复（不用硬背类名）\nPython 的 `httpx` 库把网络报错分成了 **“一个爸爸 + 两个儿子”**：\n- **爸爸 `httpx.HTTPError`**：所有 HTTP 报错总称\n  - **大儿子 `httpx.RequestError`**：路没通（断网、DNS 挂、连接超时）\n  - **二儿子 `httpx.HTTPStatusError`**：路通了但对方拒了（**`429` 限流**、`403`、`500`）\n\n**原版 Bug**：本地批量入库 PDF 时会联网问 Crossref / Semantic Scholar 补全元数据；原版 `client_models.py` 的 `except` **只抓了大儿子 `RequestError`，漏抓了二儿子 `HTTPStatusError`**，导致一触发 429 限流整批入库直接炸崩。\n\n**两步修复**：\n1. **改抓“爸爸” `except httpx.HTTPError`**（`client_models.py` L129 & L197），限流/5xx 全安全接住不炸主流程；\n2. **本地 PDF 首页兜底**：外部全挂时调 `pdf_citation.py: read_partial_pdf_metadata()`，直接从 PDF 自身 XMP/Info 属性和前几页正文抠出 DOI、标题、作者、年份，实测**双 429 下仍 100% 稳定入库**。\n\n### 二、全项目真实落地的 5 层校验与防御清单\n| 阶段 | 真实落地的校验 / 防御 | 防什么翻车 |\n|---|---|---|\n| **① 入口参数** | `compare_idea` 强校验 4 要素齐全、`broad_query` 1–5 词、`queries` 2–4 条；白名单砍掉 `download_paper` | 防误调重型工具、防乱爬外网 |\n| **② 入库索引** | 双 429 降级入库；`source_hashes.json` 四态增量同步（MD5 识别替换、坏 PDF 绑哈希永久跳过防死循环）；修 Tantivy 删错与空字典复活 | 防限流崩整批、坏文件卡死、删错旧文 |\n| **③ 检索防污染** | 跨领域双门控（向量 `<0.38` 且词覆盖 `<0.25` 丢弃 → **防污染率 94.7%**）；截断 `REFERENCES`、过滤 ≥4 条引用文献块、对 `et al./[N]` 降权；Crossref 4 路单路容错 | 防跨领域本地污染、防拿参考文献当正文 |\n| **④ 跨源合并** | 第一作者姓氏消歧（`authors_compatible`）；**DOI 补摘要强校验返回标题与目标标题一致**（防错 CVPRW DOI 张冠李戴）；LLM 精筛非法 JSON 自动回退关键词排序 | 防同名不同文串台、防脏 DOI 拉错摘要 |\n| **⑤ 输出反幻觉** | 候选池索引强绑定；`12~350` 字逐字子串核验 `snippet in 原文`；非原创角色（消融/引文/仅同主题）Python 强制降级「主题相关」；PDF 物理页码 & `[N]` 参考文献溯源；库外虚构实验拒答（3/3） | 防编造假论文、防把引文误判成原创、防编造实验 |\n\n### 三、本质追问：如果线上源自身返回假论文 / 错标题 / 题摘文不对题怎么办？\n**1. 坦诚划清当前信任边界（绝不硬吹）**\n我们当前代码只防了**“跨源拼接错位”**和**“大模型胡编乱造”**，默认 Crossref / arXiv / OpenAlex **单条记录内部是可信的**——对于“同一条上游记录本身题目和摘要对不上”、在线查重里的“撤稿/掠夺性水刊”以及“上游把题目录错”，**目前确实没有做二次语义校验**。\n\n**2. 生产级低成本演进方案（3 招 + 1 个 Trade-off）**\n- **防题摘文不对题 / 垃圾摘要**：① 规则先拦 `Erratum / Corrigendum / Table of Contents`；② 复用已有 Embedding 算 `cos(embed(title), embed(abstract))`，低于阈值（如 `0.30`）标异常降级「待核实」；③ **零额外成本妙招**：在 `compare` 阶段输出 JSON 里顺手加字段 `metadata_anomaly: true/false`，让本来就要读题摘的大模型顺便举报文不对题。\n- **防撤稿 / 假论文**：把 PaperQA2 现成的 `RetractionDataPostProcessor`（`clients/retractions.py` 撤稿 DOI 表）或 OpenAlex `is_retracted` 接到在线查重链，命中直接标红 `⚠️ 已撤稿`（**透明标注而非静默删除**，防误杀最新预印本）。\n- **防错标题断链**：把精确 `title_key` 升级为高阈值模糊匹配（如词集合 Jaccard ≥ 0.85）+ 一作姓氏交叉验证。\n- **核心 Trade-off**：重校验**不做在初筛 100 篇上，只压在最终精排出的 Top-5 上**，几乎零延迟增加即可把呈现给用户的风险压到最低。",
+      "tags": [
+        "429降级",
+        "多源冲突",
+        "数据质量",
+        "信任边界",
+        "科磕必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04"
+    },
+    {
+      "id": "p2-iv-30",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q23（架构深挖）：项目 2 的 Agent 架构、Agent Loop、Aviary vs LangGraph 状态对比、RL Reward 真相与工具防乱调",
+      "question": "项目 2 用什么 Agent 架构？Agent Loop 具体怎么跑？Aviary 和 LangGraph 的 State 有什么区别？为什么接口里有 reward 却没跑强化学习？工具全开放怎么防模型乱调？",
+      "answer": "### 一、架构定调：「外轻内重 + 控制面/数据面解耦」\n- **外层（灵活单 Agent Loop）**：基于 FutureHouse 开源的 **Aviary** 框架（`ToolSelector` + `PaperQAEnvironment`），遵循 **ReAct 范式**，让关闭思考模式的 DeepSeek 根据每轮观察动态选工具（精读本地 PDF、全网找文、想法查重，不够可换词续搜）。\n- **内层（确定性 Workflow）**：进入 `compare_idea` 查重工具内部后，直接用确定性 Python 代码执行 **三路并行召回 → 消歧 → 精筛 → 三级补摘要 → 对比 → 原句硬核验**，避免拆太细导致延迟暴涨或模型偷懒跳过核验。\n\n### 二、什么是 Agent Loop？我们怎么跑？（`src/paperqa/agents/main.py`）\nAgent Loop 本质就是 **`while not done:` 循环**：看状态 → 模型选工具 → Python 执行更新后台状态 → 把精简观察 `obs` 喂回模型，直到模型调用 `complete(done=True)`。\n**4 项源码护栏**：\n1. `timestep >= max_timesteps` 超步数截断防死循环烧钱；\n2. 模型输出非法工具格式时 `Retrying(stop_after_attempt(5))` 自动重试 5 次；\n3. `env.step()` 禁止模型不调工具瞎聊天（直接回 `You must call tools to proceed.`）；\n4. `_run_with_timeout_failure` 超时/截断时**强制触发一次 `gen_answer` 兜底作答**，不抛白屏。\n\n### 三、Aviary `EnvironmentState` vs LangGraph `Graph State`（项目 2 vs 项目 1）\n两者都遵循**「后台状态不直接塞进聊天历史 Messages」**的上下文工程原则，区别在工程定位：\n\n| 对比维度 | 项目 2：Aviary `EnvironmentState` | 项目 1：LangGraph `Graph State` |\n|---|---|---|\n| **核心定位** | 内存重资产容器（存整个 `Docs`、几百个分块、向量矩阵、证据池） | 轻量可序列化状态机快照（`draft`、`draft_revision`、`missing_fields`、`validated_revision`） |\n| **流转方式** | 挂在环境实例上，框架自动注入给工具函数原地修改 | 作为图节点显式输入输出在 Node/Edge 间流转 |\n| **暂停与持久化** | 活在单次内存运行中，跑完销毁 | 配合 **PostgreSQL Checkpointer** + `interrupt()` 跨进程暂停等待用户补充并原地恢复 |\n| **工具权限控制** | **静态全量工具集**（每轮 7 个工具都可见） | **动态工具裁剪（Dynamic Tool Masking）**，代码按状态物理锁死非法工具 |\n\n### 四、为什么 `env.step()` 返回 `reward` 却没跑强化学习？（源码真相）\n- 在 `src/paperqa/agents/env.py` 中，`step()` 返回 `self.USE_POST_PROCESSED_REWARD`（占位常数 `0.0`），**在线接 DeepSeek 推理时根本不跑 RL，也不使用 `reward`**。\n- 留着强化学习接口（`reset / step -> (obs, reward, done, truncated)`）是为了 **「训练-推理同构」**：未来若要把同一套科研环境拿去离线做 **Agent RL（PPO/GRPO）** 训练小模型，只需在 `done=True` 后接外部评测器（Outcome Reward / Verifier：答对+引用准给 `+1`，错或超时给 `0`/步数惩罚）即可复用整套环境。\n\n### 五、工具全开放，怎么防模型乱调工具？\n**现有 4 道防线**：① 启动白名单物理砍掉 `download_paper` 等高危工具；② System Prompt 正反路由规则（实测实验 C 8/8 路由 100%）；③ 工具内部前置状态拦截 + 高门槛参数契约（无文档调 `gather_evidence` 直接抛 `EmptyDocsError` 打回逼模型自纠；`compare_idea` 强校验四要素防随手误调）；④ 步数上限与超时兜底。\n**生产级升级（联动项目 1）**：把项目 1 的 **动态工具裁剪** 迁过来——`state.docs` 为空时直接隐藏 `gather_evidence/gen_answer`；并加前置轻量意图路由或前端工作台模式切换，进精读模式物理剔除 `compare_idea`，同时修复 `reset()` 清空 `state.idea_report`。",
+      "tags": [
+        "Agent架构",
+        "Agent Loop",
+        "Aviary",
+        "LangGraph",
+        "RL接口",
+        "科磕必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04"
+    },
+    {
+      "id": "p2-iv-31",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q24（科磕一面专属备考卡）：公司背景、无八股真实案例讨论 4 步法与反问清单",
+      "question": "面试科磕（keke，北京泛米科技 AI Native 科研工作台）时，面对“无算法、无八股、全程真实案例讨论”，怎么亮出最匹配的数字、案例、Agentic Coding 工作流与反问？",
+      "answer": "### 一、科磕（keke）核心背景与契合锚点\n- **主体**：北京泛米科技有限公司（2015 年成立，中关村创业大街，老主业「科邦实验室」`kbsys.cn` 做了 10 年高校实验室耗材/仪器/非标定制，手握真实课题组 B 端客户；**「科磕」** 是近期重押的 AI Native 科研工作台新业务，把文献调研、数据分析、论文写作装进同一工作台）。\n- **为什么你极度契合**：你的 **PaperQA2（本地文献精读 + 跨语言查重）** + **三大定量评测与 Error Analysis** + **项目 1 清醒的工程边界感**，直接命中 JD 里的 Agent 研发、评测工程、竞品拆解与务实 Trade-off。\n\n### 二、随口能报的真实量化成绩单\n- **实验 A（36 题隐藏标题跨学科盲测，防泄露）**：本地未见论文 `80% → 100% (10/10)`；开放全网 `7.7% → 42.3% (5.5×)`，CV 达 `71.4%`；**候选池→Top-1 转化率 100% (21/21)**，15 篇未命中 **100% 死在召回 `in_pool=False`**（Crossref 只搜标题 + 非 CS 顶刊不在 arXiv + 并发 3 触发 429）；跨领域防污染率 **94.7% (18/19)**（唯一失手 `G19` 是 arXiv 4 次全超时 + 泛词 `analysis` 擦边，且对比 LLM 诚实标了无关）。\n- **实验 B（80 篇 PDF 压测）**：检索 `59.18s → 3.23s (18.33×)`，增量同步 `0.51s`，Recall@5 `60% → 90%`。\n- **实验 C（本地 PDF 精读 8 题）**：路由 `8/8`、事实精读 `5/5`、PDF 物理页码 `5/5`、虚构实验拒答 `3/3`。\n- **成本延迟 Trade-off**：Token 涨 `3.3× (8.7k→28.6k)`，单次仅多几分钱，但平均延迟反而从 `85.56s` 降到 `80.64s`，换来全网 `5.5×` 命中。\n\n### 三、现场开放案例讨论 4 步拆解法\n1. **先问清场景边界**：用户要快速摸脉络还是写论文逐句可引？容忍延迟多久？宁可漏检还是绝不能编造？\n2. **切分 LLM 与确定性代码边界**：探索/改写/推理给 LLM；索引同步、DOI 消歧、原句硬核验、状态机与限流重试用确定性代码兜底。\n3. **分层建评测 + 归因迭代**：拆成 `召回是否进池 → 精排/摘要保真 → 生成忠实度/引用准确/拒答率 → 耗时成本`，建 20–50 题 Golden Set（含无答案拒答 + 跨领域干扰），先打占比最大的瓶颈环。\n4. **Agentic Coding 控质量话术**：`先读源码定方案 → 拆小改动 → 先立自动化单测/盲测脚本（如 48 项单测 + 36 题盲测）→ 每次改一个点跑评测验证无回归才合入 → 核心护栏人工逐行 Review`。\n\n### 四、面试结尾高分反问（挑 2 个问）\n1. *“目前内测阶段，科研用户反馈最多或评测集里最难啃的失败案例，主要集中在文献检索召回、长 PDF 精读，还是论文写作的引用忠实度上？”*\n2. *“把文献调研、数据分析、论文写作放进同一个对话工作台时，团队更倾向单 Agent 统管工具调用，还是按阶段拆分显式工作流 + 可编辑画布？”*\n3. *“如果我有幸加入，前两周最希望我先从评测集 / Error Analysis 切入，还是直接认领一个科研 Agent 子模块端到端落地？”*",
+      "tags": [
+        "科磕一面",
+        "真实案例讨论",
+        "评测体系",
+        "Agentic Coding",
         "必背"
       ],
       "status": "review",
