@@ -1,0 +1,1861 @@
+{
+  "version": 2,
+  "updated_at": "2026-12-04T21:27:21",
+  "site_title": "AI Agent 面试复盘与项目展示站",
+  "site_subtitle": "名词解释全解 · 项目架构展示 · 面试高频自测 · 力扣刷题记录",
+  "categories": [
+    {
+      "id": "glossary",
+      "name": "名词解释",
+      "icon": "book",
+      "description": "项目涉及的 23 个核心技术名词全解：顶部均标明所属模块与源码位置，配大白话直觉、算账案例与面试追问",
+      "sections": []
+    },
+    {
+      "id": "project1",
+      "name": "项目 1",
+      "icon": "layers",
+      "description": "一语成策 QLLM-Agent：单 Agent 工具调用、多轮建模与异步求解；16 篇项目介绍、19 道面试复习题",
+      "sections": [
+        {
+          "id": "overview",
+          "name": "项目介绍",
+          "description": "项目背景、架构设计与核心亮点展示"
+        },
+        {
+          "id": "interview",
+          "name": "面试准备",
+          "description": "高频深挖问答与背诵自测"
+        }
+      ]
+    },
+    {
+      "id": "project2",
+      "name": "项目 2",
+      "icon": "cpu",
+      "description": "PaperQA2 科研文献问答与创新性查重 Agent：双模型混合检索、三级摘要与反幻觉护栏；16 篇项目介绍、29 道面试复习题",
+      "sections": [
+        {
+          "id": "overview",
+          "name": "项目介绍",
+          "description": "完整技术架构、核心模块拆解、源码修复与量化实验报告"
+        },
+        {
+          "id": "interview",
+          "name": "面试准备",
+          "description": "面试官高频追问、标准应答口径与 Error Analysis 复盘"
+        }
+      ]
+    },
+    {
+      "id": "leetcode",
+      "name": "力扣刷题",
+      "icon": "code",
+      "description": "按刷题进度持续收录：思路、复杂度、代码模板与易错点（暂未录入）",
+      "sections": []
+    }
+  ],
+  "items": [
+    {
+      "id": "gl-01",
+      "category": "glossary",
+      "section": "",
+      "title": "RAG（检索增强生成，Retrieval-Augmented Generation）",
+      "question": "什么是 RAG？它解决了大模型的什么痛点？在本项目的两条核心链路里分别是怎么落地的？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）核心底座 · 贯穿「离线 PDF 入库（`readers.py` / `search.py`）」、「链路 A 本地文献问答（`docs.py`）」与「链路 B 科研点子查重（`ideas.py`）」全流程（注：项目 1 不使用 RAG）\n\n### 1. 一句话直觉\n让大模型在回答问题前先去外部知识库“查资料”，把查到的原文证据塞进 Prompt 再作答，相当于把**“闭卷考试”变成“开卷考试”**。\n\n### 2. 核心原理与三阶段流水线\n- **解决三大痛点**：① 知识截止（不知道最新发表的 2024–2025 论文）；② 私有数据盲区（读不到本地 `papers/` 里的 PDF）；③ 模型幻觉与缺乏页码溯源。\n- **标准三阶段**：`离线建库（解析 → 滑动窗口分块 Chunking → Embedding 向量化落盘）` → `在线检索（向量语义 / 倒排关键词召回 + MMR 重排）` → `受控生成（拼入 Prompt 强制基于证据带引用作答）`。\n- **从 Naive RAG 到 Agentic RAG**：传统 Naive RAG 只固定“一搜一答”；本项目采用 **Agentic RAG**，由 Agent 自主拆解检索词、评估证据是否充足、不足则换词续搜或重置，直到证据够用再生成答案。\n\n### 3. 在本项目中的两条落地链路对比\n| 维度 | 链路 A：本地 PDF 深度问答（原生骨架 + 改造） | 链路 B：科研点子跨语言查重（自研核心 `compare_idea`） |\n|---|---|---|\n| **一句话定位** | “读已知的书，答具体的题”（如问某篇论文的学习率或准确率） | “拿新想出的中文 Idea，查本地+全网有没有人做过（防撞车）” |\n| **核心流程** | `paper_search`（Tantivy 粗筛 8 篇）→ `gather_evidence`（MMR 选 10 段 + `summary_llm` 并发打 0–10 分浓缩摘要）→ `gen_answer` | 四要素拆解（宽+窄英文查询）→ 本地混合检索 + 全网 Crossref/arXiv（三级补摘要）并行召回 → 逐篇对比抄原句 → Python 硬护栏核验 |\n| **防幻觉手段** | 强制绑定 `{source_location}` 中的本地 PDF 物理页码区间，无证据直接拒答 | `snippet in 原文` 逐字核验 + 非原创角色强制降级为 `主题相关` + `[N]` 文末参考文献溯源 |\n\n### 4. 面试常追问\n- **RAG 和微调（Fine-tuning）怎么选？** 知识频繁更新、要求严格溯源、私有文档问答 → 优先 RAG；需要改变模型输出格式、注入特定推理风格 → 考虑微调，二者可互补。",
+      "tags": [
+        "RAG",
+        "Agentic RAG",
+        "核心概念",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-02",
+      "category": "glossary",
+      "section": "",
+      "title": "混合检索（Hybrid Search：词法倒排 + 语义向量）",
+      "question": "为什么不能只用向量或只用关键词？关键词匹配会比向量慢吗？`0.78 : 0.22` 权重是怎么定的？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 链路 B「科研点子查重 `compare_idea`」→ 第 2 步左路（本地 PDF 段落召回与综合打分，`src/paperqa/sources/ideas.py: indexed_local_passages()`）\n\n### 1. 一句话直觉\n把“按字面关键词精确查”和“按语义意思模糊查”两条路结合起来，语义保跨语言召回，关键词抓专有名词缩写。\n\n### 2. 两条路的优缺点对比\n- **词法检索（BM25 / 语料级 IDF / Tantivy）**：对专有名词、DOI、模型缩写（如 `MambaHSI`、`Cas12a`、`LRCS-Mamba`）命中极准；但碰到同义词或中英跨语言（查询写 `Transformer` 而论文写 `State Space Model`）会漏检。\n- **向量语义检索（Dense Embedding）**：能跨越中英文和同义改写抓到相近机制；但对生僻缩写、精确编号不够敏感。\n\n### 3. 反直觉误区澄清：关键词匹配会不会比向量检索慢？\n**恰恰相反，本地关键词匹配比在线向量检索快得多！**\n- 本地词法检索并**不是**逐页硬翻全文：Tantivy 查倒排索引目录（类似新华字典检字表）不到 `1ms`，`ideas.py` 里用 Python `set` 哈希表求单词交集几百个段落算完也不到 `5ms`。\n- 向量检索虽然内存矩阵点积仅 `1ms`，但**用户新输入的查询本地没有向量**，必须先发一次网络请求调阿里云百炼 API（单次网络往返 `200~500ms`）。\n- 因此做混合检索**不是为了拼速度，而是为了能力互补**（且一旦百炼网络异常，代码可无缝降级回纯词法检索兜底）。\n\n### 4. 在本项目中的打分公式与权重设计（`ideas.py`）\n`score = 0.78 * vec_sim + 0.22 * min(1.0, lex_norm) + (0.04 if own_method else 0) - (0.05 if heavy_citations else 0)`\n- **为什么是八二开（`0.78 : 0.22`）**：中文点子查英文论文普遍存在同义改写，因此让**跨语言向量占大头（78%）**做召回主力；**IDF 词法占小头（22%）**作平局决胜器（Tie-breaker），把精准命中核心术语的论文顶到第 1；再叠加自提方法奖励（`+0.04`）与密集他引惩罚（`-0.05`）。\n\n### 5. 面试常追问\n- **常见融合方式有哪些？** 线性加权融合（需归一化分数尺度，如本项目的 `[0,1]` 对齐）与 **RRF（倒数排名融合）**（只看名次不看原始分数，无需尺度校准）。",
+      "tags": [
+        "混合检索",
+        "RAG",
+        "权重设计",
+        "核心原理"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-03",
+      "category": "glossary",
+      "section": "",
+      "title": "Tantivy（Rust 本地全文倒排搜索引擎）",
+      "question": "Tantivy 是什么？它底层靠什么加速检索？在本项目里踩过什么坑？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 「离线 PDF 入库存储」+「链路 A 第 1 步 `paper_search` 粗筛论文」+「链路 B 本地论文排名加分」（`src/paperqa/agents/search.py: SearchIndex`）\n\n### 1. 一句话直觉\n用 Rust 编写的高性能嵌入式全文搜索引擎，可以理解为“不用单独起服务、嵌在 Python 进程里的单机版 Elasticsearch / Lucene”。\n\n### 2. 核心原理\n- 底层维护**倒排索引（Inverted Index）**：建立 `词项(Term) → 文档ID列表 + 词频 + 位置` 的映射表，查询时不用逐篇扫描全文，而是直接查倒排链表并用 **BM25** 算相关性。\n- 通过内存映射（`mmap`）直接读取磁盘索引文件，检索毫秒级响应。\n\n### 3. 在本项目中的落地与踩坑修复\n- PaperQA2 的 `SearchIndex`（`src/paperqa/agents/search.py`）使用 Tantivy 存储本地论文的元数据与全文。\n- **我们亲手修掉的 2 个真实坑**：\n  1. **路径分词误删 Bug**：Tantivy 默认分词器会把文件名里的 `.` 和 `_` 切碎成多个 token，导致 `delete_document()` 删除单个 PDF 时误伤同前缀文档。我们改为精确短语查询 + 误伤文档自动补回。\n  2. **Windows mmap 文件锁**：Windows 下 Tantivy 打开的索引文件会被内存映射占用，测试清理临时目录时需妥善释放句柄或使用 `ignore_cleanup_errors=True`。",
+      "tags": [
+        "Tantivy",
+        "倒排索引",
+        "源码排错"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-04",
+      "category": "glossary",
+      "section": "",
+      "title": "Embedding（文本嵌入）与百炼 text-embedding-v4",
+      "question": "什么是 Embedding？为什么项目中配了双模型？随便一句“好的。”也会变成 1024 维吗？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 「离线入库分块向量预计算（`docs.py`）」+「链路 A / 链路 B 在线提问向量化与语义检索（`ask_local.py` / `ideas.py`）」\n\n### 1. 一句话直觉\n向量模型是**“找书的图书管理员”**（不聊天，专门把任意一段中英文变成固定 **1024 个小数**的语义坐标）；DeepSeek 是**“看书答题的审稿专家”**。只要两段话意思相近（哪怕一中一英），算出来的 1024 个数字在空间里就挨得极近。\n\n### 2. 为什么要配「百炼向量 + DeepSeek」双模型？（单用 DeepSeek 不行吗？）\n1. **跨越中英与同义词鸿沟**：普通 `Ctrl+F` 搜中文“自适应扫描步长”找不到英文 `dynamically adjusting scanning stride`，向量空间能直接对齐。\n2. **解决上下文上限、延迟与成本瓶颈**：本地 80 篇 PDF 上百万字直接塞给 DeepSeek 会超长截断、产生“大海捞针”漏读且极慢极贵；而 PDF 入库时预计算好向量缓存，查询时只调 1 次百炼接口 + 内存矩阵乘法，不到 1 秒筛出最核心的几段喂给 DeepSeek（80 篇查重耗时从 **59.18s 降至 3.23s，提速 18.3×**）。\n3. **现实工程原因**：DeepSeek 官方 API 仅提供对话/推理模型，**不提供 Embedding 接口**，因此采用 `DeepSeek + 阿里云百炼 text-embedding-v4` 混搭。\n\n### 3. 高频直觉答疑：1024 维是谁设的？一句“好的。”也是 1024 维吗？\n- **1024 维是模型默认输出**：`ask_local.py` 未手动传维度参数，`text-embedding-v4` 默认即输出 1024 维（代码在 `ideas.py` 中会严格校验 `v.shape[0] == query_vecs.shape[1]`）。\n- **不管长短永远是 1024 维**：哪怕只输入一个字 `\"好\"`、一句 `\"好的。\"`，或一段 5000 字符的英文段落（不超模型单条 8192 Token 上限），输出的永远是整整齐齐的 **1024 个小数**。可以把这 1024 维理解成**“1024 道统一规格的特征体检题 / 标准一寸照”**——只有把十几个字的短问题和几千字的长段落压成相同长度，才能一对一相乘计算余弦相似度。",
+      "tags": [
+        "Embedding",
+        "百炼",
+        "双模型分工",
+        "1024维"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-05",
+      "category": "glossary",
+      "section": "",
+      "title": "余弦相似度（Cosine Similarity）",
+      "question": "余弦相似度怎么算？为什么文本检索普遍用余弦相似度而不用欧氏距离？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 链路 A「`gather_evidence` 片段相似度召回（`llms.py: cosine_similarity`）」+ 链路 B「第 2 步本地语义打分 `query_vecs @ unit_vec`（`ideas.py`）」\n\n### 1. 公式与含义\n两个向量 `A` 和 `B` 的夹角余弦值：\n`cos(A, B) = (A · B) / (||A|| × ||B||)`，结果落在 `[-1, 1]`，越接近 `1` 代表语义方向越一致。\n\n### 2. 为什么优于欧氏距离\n- 欧氏距离衡量的是空间两点间的**绝对直线距离**，容易受向量长度（模长）影响；\n- 文本语义更关心的是向量指向的**主题方向**而非长度。如果两段话意思相同但一篇长一篇短，余弦相似度依然接近 `1`。\n- 工程加速技巧：把向量提前做 L2 归一化（`||A|| = ||B|| = 1`）后，余弦相似度直接退化为一次极快的**点积（Dot Product）**。\n\n### 3. 在本项目中的落地\n在 `indexed_local_passages()` 中用用户想法向量与本地每篇论文所有分块向量计算余弦相似度，并设定 **`vec_max >= 0.38`** 作为跨领域相关性门控条件之一。",
+      "tags": [
+        "数学基础",
+        "向量检索",
+        "余弦相似度"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-06",
+      "category": "glossary",
+      "section": "",
+      "title": "TF-IDF 与语料级 IDF（逆文档频率）",
+      "question": "大白话怎么理解 IDF？为什么叫“语料级 IDF”？能用项目里的具体算账例子说明吗？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 链路 B「科研点子查重 `compare_idea`」→ 第 2 步左路第一棒（与余弦相似度搭档给本地段落算相关性分，`src/paperqa/sources/ideas.py: idf_coverage()`）\n\n### 1. 一句话大白话直觉\n**“物以稀为贵——烂大街的词只值保底 1 分，罕见的核心机制词才值高分！”**\n- **语料（Corpus）**：就是你 `papers/` 文件夹里**全部本地 PDF 的总和**。\n- **为什么必须看“语料级”（整个文件夹）而不是单篇论文**：单看一篇高光谱论文，`hyperspectral` 出现了 50 次，看似是重点词；只有跳出来扫一眼整个文件夹全部 80 篇论文，程序才会发现它篇篇都有，属于没区分度的“领域通用背景词”。\n\n### 2. 不用 IDF 会出什么乌龙？（真实算账对比）\n假设本地库有 **80 篇高光谱论文**，查询词为 4 个单词：`hyperspectral image classification wavelet`（想找做**小波变换 wavelet** 的论文）：\n- **如果不用 IDF（1 个词 1 分）**：\n  - 论文甲（普通高光谱综述，没做小波）：命中前 3 个大路货词 → 得分 `3 / 4 = 75%`！\n  - 论文乙（真做了小波，但把高光谱简写成了 `HSI`）：只命中 `wavelet` → 得分 `1 / 4 = 25%` 惨遭淘汰！\n- **用本项目语料级 IDF（`ideas.py` 第 249 行公式：`IDF(w) = 1.0 + ln((1 + N) / (1 + df(w)))`）**：\n  - 烂大街词 `hyperspectral`（80 篇全有，`df=80`）：`1.0 + ln(81 / 81) = 1.0 分`（同理 `image`、`classification` 约 `1.0 分`）；\n  - 稀有核心词 `wavelet`（80 篇仅 1 篇有，`df=1`）：`1.0 + ln(81 / 2) ≈ 4.7 分`（身价接近通用词的 **5 倍**！）；\n  - 重新算覆盖率（总分 `1+1+1+4.7 = 7.7`）：论文甲跌至 `3.0 / 7.7 = 39%`，论文乙（中 `wavelet` + 任 1 词）跃升至 `5.7 / 7.7 = 74%` 稳居第 1！\n\n### 3. 面试亮点总结\n无需人工维护任何学科停用词黑名单——今天文件夹放遥感论文，`hyperspectral` 自动降为 1 分；明天换成肺癌医学论文，`cancer` 自动降为 1 分，完全自适应本地文献库分布。",
+      "tags": [
+        "IDF",
+        "信息检索",
+        "混合打分",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-07",
+      "category": "glossary",
+      "section": "",
+      "title": "MMR（最大边际相关性，Maximal Marginal Relevance）",
+      "question": "什么是 MMR？`lambda = 0.78` 怎么一步步挑片段？它和语料级 IDF 有什么本质区别？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 链路 A「`retrieve_texts` 20 选 10 去重（`llms.py`）」+ 链路 B「第 2 步左路第二棒：打完分后每篇论文挑最多 4 段互补证据（`ideas.py: _mmr_select_chunks()`）」\n\n### 1. 一句话直觉与所处位置\nMMR 卡在**“算完相关性得分”**和**“把片段喂给 Agent”**正中间，是一个**“防复读机筛选员”**——既要挑跟问题高度相关的片段，又要跟**已经挑进篮子里的片段**长得不一样。\n\n### 2. 为什么不能直接取余弦相似度前 4 名？\n学术论文的作者习惯在 **Abstract（摘要）、Introduction 结尾、Conclusion 开头**把同一句总结套话反复写三四遍。纯按相似度取 Top-4 会全是车轱辘套话，反而把夹杂大量符号和数字的**第 3 章核心公式段**、**第 4 章实验表格段**挤落榜。\n\n### 3. `lambda = 0.78` 贪心挑选真实算分演示（`ideas.py`）\n1. **挑第 1 段**：篮子为空，直接拿最高分的「摘要段（`0.88` 分）」。\n2. **挑第 2 段起扣“撞衫惩罚”**：`MMR 得分 = 0.78 × 跟问题相似度 - 0.22 × max(跟已选段落的相似度)`\n   - 「引言复读机段」：跟问题像（`0.87`），但跟已选摘要撞衫度高达 `0.95` → `0.78×0.87 - 0.22×0.95 = 0.47 分`（暴跌淘汰！）；\n   - 「第 3 章方法公式段」：跟问题略低（`0.79`），但跟摘要不重样（撞衫度 `0.40`）→ `0.78×0.79 - 0.22×0.40 = 0.53 分`（成功反超入选！）。\n3. 最终挑出的 4 段自动形成**“摘要总览 + 核心公式 + 实验对比 + 消融细节”**的互补阵容（注：`lambda=1.0` 退化为纯相关度排序，`lambda=0` 只求不重复）。\n\n### 4. 高频易混辨析：MMR vs 语料级 IDF（前后接力，而非左右并列！）\n```text\n【第一棒：算每段有多相关】                              【第二棒：挑人组队】\n ┌── 左手（语义检索）：余弦向量相似度（78%） ──┐\n │                                              ├──► 算出每段总分 ──► MMR 去重精选 ──► 喂给 Agent\n └── 右手（词法检索）：语料级 IDF 匹配（22%） ──┘\n```\n- **语料级 IDF** 管**「单个单词」**值几分（打分时出场，和余弦相似度是一左一右搭档）；\n- **MMR** 管**「几个段落之间」**撞没撞衫（打完分挑名额时出场，且没向量时也能用单词重合度跑 MMR）。",
+      "tags": [
+        "MMR",
+        "重排算法",
+        "IDF辨析",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-08",
+      "category": "glossary",
+      "section": "",
+      "title": "文档分块（Chunking）、滑动窗口调参与 PDF 文本清洗",
+      "question": "PDF 分块是按句号切的吗？`5000` 字符是指英文单词还是字母？解析学术 PDF 洗了哪些脏数据？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 「离线 PDF 滑动窗口切块（`src/paperqa/readers.py: chunk_pdf`）」+「链路 B 第 2 步检索前连字/断行清洗与去参考文献（`ideas.py: normalize_chunk_text`）」\n\n### 1. 为什么不能按“句号”切分 PDF？\n1. **向量模型本身不管句号**：传给 Embedding 模型一整段字符串（哪怕含 20 个句号），它也只返回 **1 个** 1024 维向量。\n2. **按句号单句切会丢失指代上下文**：单独切出一句 `\"Its accuracy reaches 99.1%.\"`，脱离前文根本不知道 `It` 指哪个模型；且学术论文满篇 `et al.`、`Fig. 1`、`3.14`，按句点切会彻底乱套。\n\n### 2. `chunk_chars = 5000` 与 `overlap = 250` 精确含义与调参（`readers.py` & `settings.py`）\n- **数的是「字符」而非「英文单词」**：Python 用 `len(split)` 和 `split[:5000]` 切片，统计的是**字母 + 空格 + 标点符号**的总数（中文里 1 个汉字算 1 个字符）。\n  - 直观换算（1 个英文单词连空格平均约 6 个字符）：**`5000` 字符 ≈ `800` 个英文单词 ≈ `1～1.5` 页英文论文**；**`overlap = 250` 字符 ≈ `40` 个英文单词 ≈ `2～3` 句完整英文长句**，刚好兜住切在半中间的那句话。\n- **如何自定义改小且不污染旧缓存**：在 `ask_local.py` 的 `parsing` 中加 `\"reader_config\": {\"chunk_chars\": 2500, \"overlap\": 250}`。`settings.py: get_index_name()` 会把这两个数值哈希进索引目录名 `pqa_index_<hash>`，自动建新缓存、原缓存完好保留。\n- **Chunk Size 调参权衡**：调小（`2000~3000` 字符）单块语义更聚焦、搜细节公式更准；但切太碎（`<800` 字符）会割裂前后文逻辑并使分块总数翻倍。\n\n### 3. 学术 PDF 三大隐形脏数据清洗（`ideas.py`）\n1. **字体连字还原（Ligatures）**：将 `ﬁ/ﬂ/ﬀ/ﬃ/ﬄ` 还原为 `fi/fl/ff/ffi/ffl`，解决搜 `classification` 匹配不到 `classiﬁcation` 的暗坑。\n2. **跨行断词拼接**：用正则把换行拆碎的 `hyperspec-\\ntral` 拼回完整单词。\n3. **文末参考文献剥离**：识别 `REFERENCES / 参考文献` 截断 IEEE/MDPI 参考文献区，防止末尾几十篇他引论文标题蹭高分污染候选池。",
+      "tags": [
+        "PDF清洗",
+        "Chunking",
+        "滑动窗口",
+        "数据工程"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-09",
+      "category": "glossary",
+      "section": "",
+      "title": "跨领域相关性门控（Relevance Gate）",
+      "question": "本地库没有相关论文时如何防止“矮子里拔将军”？门控代码里的 `and` 逻辑和 `0.38 / 0.25` 阈值怎么理解？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 链路 B「科研点子查重 `compare_idea`」→ 第 2 步左路（本地段落打分前的“双不及格拦截门卫”，`src/paperqa/sources/ideas.py` 第 32 & 316 行）\n\n### 1. 一句话直觉\n普通 Top-K 检索不管库里有没有真相关的文章，总会硬凑出前 5 篇（**“矮子里拔将军”**）；门控就是站在打分前的“门卫”，双路都不及格直接踢出局，宁可返回空集也绝不污染上下文。\n\n### 2. 代码实现与 `and` 逻辑巧思（`ideas.py` 第 32 & 316 行）\n```python\nMIN_VECTOR_SIMILARITY = 0.38\nMIN_LEXICAL_COVERAGE = 0.25\n\nif vec_max < MIN_VECTOR_SIMILARITY and lex_norm < MIN_LEXICAL_COVERAGE:\n    continue  # 语义和词法双双不及格，直接拦截跳过！\n```\n- **为什么中间必须用 `and`（双不及格才踢走，任一及格就放行）**：\n  - 若某篇论文全用同义词导致字面 0 命中（`lex_norm = 0`），只要语义向量够高（`vec_max >= 0.38`）→ **放行**；\n  - 若生僻模型缩写导致向量偏低（如 `0.35`），但专业术语命中率达标（`lex_norm >= 0.25`）→ **也放行**；\n  - 只有**意思不像且字面也没词中**（例如拿 CRISPR 基因编辑点子去查本地高光谱遥感库），才一脚拦下。\n\n### 3. 阈值是怎么来的？（非拍脑袋）\n这些参数是开发者结合诊断集分数分布校准的经验超参数：百炼 `text-embedding-v4` 在跨学科无关文本上的余弦相似度普遍落在 `0.20~0.35`，而真正相关的跨语言段落通常在 `0.42+`。卡在 `0.38` 在 36 题盲测的 19 道非遥感跨学科题中实现了 **94.7%（18/19）无本地误报污染**。",
+      "tags": [
+        "门控机制",
+        "防污染",
+        "RAG优化"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-10",
+      "category": "glossary",
+      "section": "",
+      "title": "Tool-Calling / Function Calling（工具调用机制）",
+      "question": "Agent 里的 Tool-Calling 底层是怎么运转的？`tool_choice` 是干什么的？",
+      "answer": "> 📍 **项目定位**：项目 1 & 项目 2 共同核心机制 · 项目 1 见 LangGraph `decide → execute_tool`；项目 2 见 Agent 工具路由循环（`ask_local.py` + `src/paperqa/agents/tools.py`）\n\n### 1. 一句话直觉\n大模型本身只能输出文字、不能直接读硬盘或调 API；Tool-Calling 就是让模型在需要干活时输出一段“标准 JSON 调用指令”，由宿主程序代为执行并把结果喂回给模型。\n\n### 2. 完整交互闭环\n1. **注册 Schema**：把工具名称、功能描述、参数 JSON Schema（如 `compare_idea(elements, broad_query, queries)`）放进请求头。\n2. **决策调用**：模型判断需要查资料，返回 `tool_calls` 而不是直接回答用户。\n3. **宿主执行**：Python 环境执行对应的工具函数，拿到结构化结果（如检索到的论文列表）。\n4. **观察回传**：把工具返回值作为 `role: tool` 消息追加进对话历史，模型继续下一轮推理，直到调用 `complete`。\n\n### 3. `tool_choice` 的作用\n用于控制模型“是否必须调工具”：`auto`（模型自己决定）、`required`（必须调一个工具）、或指定具体某个工具名（强制工具选择）。",
+      "tags": [
+        "Agent",
+        "Tool-Calling",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-11",
+      "category": "glossary",
+      "section": "",
+      "title": "Thinking（思考模式）vs Non-Thinking（非思考模式）",
+      "question": "DeepSeek 的思考模式和非思考模式有什么区别？本项目为什么要对不同阶段分别配置？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 模型接入与 Agent 决策层（`ask_local.py: make_settings()` 为 `agent_llm` 关闭 Thinking 解决强制 `tool_choice` 报错，主回答模型保留推理）\n\n### 1. 核心区别\n- **Thinking 模式（推理增强）**：模型先输出一段隐式/显式思维链（`reasoning_content`）做深度分析，再给最终答案。逻辑更严谨、长文本细节遵循更好，但延迟更高、Token 更贵，且**API 协议限制不支持强制 `tool_choice`**。\n- **Non-Thinking 模式（标准对话/工具模式）**：直接输出结果或工具调用 JSON，速度快、完全支持强制 `tool_choice`，但在超长上下文下偶发微调引文标点或漏字。\n\n### 2. 在本项目中的工程适配（`ask_local.py`）\n- PaperQA2 在某些状态转移轮次会向 API 发送强制工具选择参数，如果直接用 Thinking 模式会报 400 协议错。\n- 因此在 `ask_local.py` 中对 `agent_llm` 显式注入 `extra_body: {\"thinking\": {\"type\": \"disabled\"}}`，既保证 Agent 工具循环 100% 稳定，又允许正文回答/深度对比环节按需使用深度推理能力。\n- **实验观察**：在实验 A 消融脚本用非思考模式跑 39k Token 长上下文时，本地 10 篇虽全中 Top-1，但有 5 篇因轻微改写原句被严格校验标为 `待核实`；而线上 `ask_local.py` 走主 LLM 对比时引文核验通过率明显更高。",
+      "tags": [
+        "DeepSeek",
+        "Thinking模式",
+        "工程适配"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-12",
+      "category": "glossary",
+      "section": "",
+      "title": "LiteLLM（统一大模型路由层）",
+      "question": "项目里为什么出现 `LiteLLM`？它在 PaperQA2 中扮演什么角色？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 最底层模型统一网关与 Token 计费层（`ask_local.py: configure()` 统一路由 DeepSeek 对话接口与阿里云百炼 Embedding 接口）\n\n### 1. 一句话直觉\n大模型界的“万能转接头”——把 OpenAI、DeepSeek、Claude、阿里云百炼等几十家厂商各不相同的 API 格式，统一封装成标准的 OpenAI 调用接口。\n\n### 2. 在本项目中的落地\n- PaperQA2 底层依赖 `LiteLLM` 路由所有 LLM 与 Embedding 请求，并自动统计 Token 消耗与成本。\n- 我们利用 LiteLLM 的路由前缀配置：`deepseek/<model>` 走 DeepSeek 官方端点，`openai/text-embedding-v4` 配合自定义 `api_base` 走阿里云百炼工作空间端点。\n- **工程小细节**：离线/内网环境下 LiteLLM 默认联网拉取模型价格表可能超时，因此在 `ask_local.py` 和测试脚本中显式设置 `LITELLM_LOCAL_MODEL_COST_MAP=True` 使用本地价格表，杜绝启动卡顿。",
+      "tags": [
+        "LiteLLM",
+        "模型路由",
+        "工程细节"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-13",
+      "category": "glossary",
+      "section": "",
+      "title": "MCP（Model Context Protocol，模型上下文协议）全解",
+      "question": "什么是宿主进程与子进程？MCP 底层怎么传话？它和 Function Calling 是什么关系？在本项目里经历了哪几步？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 「全网找文 `discover_papers`」与「链路 B 第 2 步在线检索 Crossref 路」（主程序 `discovery.py: crossref_search()` ↔ 子进程 `crossref_server.py`；仅 Crossref 走 MCP）\n\n### 1. 先划清边界：MCP 和 Function Calling 不是替代关系，而是前后串联！\n```text\n[大模型 LLM] ◄── ① Function Calling (tool_calls) ──► [宿主程序 Host (内含 MCP Client)] ◄── ② MCP 协议 (JSON-RPC 2.0) ──► [MCP Server (独立工具服务)]\n```\n- **前半段**大模型根本不知道 MCP 的存在，照常看工具 Schema 吐 `tool_calls`；\n- **后半段**宿主程序用全球统一的 MCP 协议连接外部工具，把 `M 个框架 × N 个数据源` 的胶水代码降为 `M + N`。\n\n### 2. 大白话搞懂：宿主进程、子进程、`stdio` 水管与 `JSON-RPC` 纸条\n- **宿主进程（Host，1 号房间“爸爸”）vs 子进程（Subprocess，2 号房间“儿子”）**：普通 `import` 是把人请进自己房间干活；而本项目主程序 `ask_local.py`（宿主进程）在后台执行 `python -B crossref_server.py` 新开了一个独立进程（子进程），就像微信拉起独立小程序。\n- **本地 `stdio` 水管 vs 远程 `Streamable HTTP` 网线**：\n  - 工具在本机时，主程序在两个房间墙上捅两根隐形管子——往子进程 `stdin` 塞请求、从 `stdout` 接结果（**铁律：`stdio` 模式下子进程严禁 `print()`，否则废话混进 `stdout` 会把正式数据冲坏报错！**）；\n  - 工具在远端服务器时，换成发 HTTP 请求（`Streamable HTTP`），里面传的纸条内容完全一样。\n- **`JSON-RPC 2.0` 协议纸条**：规定管子里每句话都写成带 `id / method / params / result` 固定格子的 JSON 纸条，跨语言通用。\n- **MCP 三大服务端原语**：`Tools`（模型决定调的函数，如本项目的 `search_works`）、`Resources`（应用挂载的只读数据）、`Prompts`（用户触发的斜杠模板）。\n\n### 3. 本项目源码里的「3 张纸条」完整生命周期（`discovery.py` ↔ `crossref_server.py`）\n```text\n1 号房间：主程序 (discovery.py)                        2 号房间：MCP 子进程 (crossref_server.py)\n  ├── [启动] stdio_client 拉起子进程（配 45s 超时保护） ──► server.run(transport=\"stdio\")\n  ├── [纸条 1: initialize] 对暗号握手协商版本 ────────────► 返回 Server 能力，会话就绪\n  ├── [纸条 2: list_tools] 要工具菜单并核对契约 ──────────► 反射 @server.tool() 返回 search_works Schema\n  ├── [纸条 3: call_tool] 同一会话连递 N 条查询 ─────────► 请求 Crossref + CCF-A/JIF 硬过滤清洗\n  │   （检查 result.isError 单条容错，直取 structuredContent）\n  └── [收工] 退出 async with 自动关闭管道并回收子进程 ───► 子进程优雅退出\n```",
+      "tags": [
+        "MCP",
+        "JSON-RPC",
+        "stdio",
+        "进程通信",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-14",
+      "category": "glossary",
+      "section": "",
+      "title": "查询拆解与宽/窄双路互补检索（Query Decomposition）",
+      "question": "科研查重时为什么不直接翻译一句英文去搜？宽/窄双路是“先宽搜再窄筛”的两级过滤吗？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 链路 B「科研点子查重 `compare_idea`」→ 第 1 步（入口把中文点子拆成四要素并生成宽+窄英文检索词，`ask_local.py` + `tools.py: CompareIdea`）\n\n### 1. 直接翻译一整段话去搜的痛点\n学术搜索引擎（尤其是 Crossref）对长查询极其死板——只要查询里多塞了 2 个原论文标题里没出现的修饰词，返回结果可能直接掉到 `0`！\n\n### 2. 本项目的「四要素拆解 + 宽/窄双路并进」策略（`tools.py` & `ideas.py`）\n1. **结构化四要素拆解（`elements`）**：先让 Agent 把中文想法填表拆成 `Task（任务）`、`Method（方法）`、`Mechanism（核心机制）`、`Benefit（预期收益）`，未提及的留空、严禁捏造模型名。\n2. **宽查询（`broad_query`，1 条）**：只留 2–3 个最核心的“任务 + 大类方法”概念（最多 5 个词，如 `\"hyperspectral Mamba\"`），去掉所有细碎修饰词，**撒大网保底防 0 命中**。\n3. **窄查询（`queries`，2–3 条）**：聚焦“任务 + 具体机制 + 同义词”（如 `\"hyperspectral adaptive scan stride\"`），**打精准狙击**。\n\n### 3. 核心误区澄清：不是“先宽搜再窄筛”，而是“同时撒网取并集 + 大模型过小筛”！\n```text\n你的中文点子\n  ├──► 1 条【宽查询】 ──────► 捞回 30 篇（防原论文标题造新词不用 stride 导致搜出 0 条）──┐\n  │                                                                                      ├──► 倒进同一候选池合并（取并集！）\n  └──► 2~3 条【窄查询】 ────► 捞回 30 篇（把宽查询排在第 80 名挤不进前 30 的精准论文狙出来）┘   （多路同时命中的叠加排名分）\n                                                                                                      │\n                                                                                                      ▼\n                                                                                      【真正的“小筛子”：select_online】\n                                                                                  DeepSeek 通读池内标题+摘要，精挑最相关的 12 篇\n```\n- **为什么不能做成“先宽搜、再用窄查询硬筛”**：① 宽查询热门词有几百篇结果但接口只返前 30 篇，排第 80 名的撞车新论文第一轮根本进不来；② 若拿窄查询当死筛子，遇到标题换同义新词（如把 `stride` 叫 `Token Skipping`）的论文会被直接误杀！\n\n### 4. 实测收益\n实验 A 对照中，从旧基线“仅窄查询”升级到“四要素 + 宽/窄并进合并 + 大模型精筛”后，开放全网盲测 Top-1 从 **7.7% 跃升至 42.3%（5.5 倍）**。",
+      "tags": [
+        "Query改写",
+        "检索策略",
+        "核心设计"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-15",
+      "category": "glossary",
+      "section": "",
+      "title": "四大开放学术数据源与三级摘要回填机制",
+      "question": "4 个外部学术数据源都走了 MCP 吗？三级摘要回填写在哪个工具里、什么时候触发？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 链路 B「科研点子查重 `compare_idea`」→ 第 2 步右路（全网初搜 `crossref_server.py` + `arxiv_search.py`；Top-12 缺摘要回填专门写在 `ideas.py: public_abstract()`）\n\n### 1. 四大免费开放数据源分工与连接方式（注意：仅 Crossref 1 个走了 MCP！）\n| 数据源 | 在项目中的职责 | 连接方式与源码位置 |\n|---|---|---|\n| **① Crossref** | 查全球正式出版期刊/会议题录（权威但常**缺摘要**，`query.title` 仅搜标题） | **唯一走 MCP `stdio` 子进程**（`crossref_server.py`） |\n| **② arXiv** | 查 CS/物理/数学预印本（**自带完整摘要**与开放 PDF 链接，与 Crossref 互补） | 主程序直接 `httpx` 异步请求（`arxiv_search.py`） |\n| **③ Europe PMC** | **三级补摘要第 1 关**（生命科学与生物医学等开放文献库） | 主程序直接 `httpx` 异步请求（`ideas.py`） |\n| **④ OpenAlex** | **三级补摘要第 2、3 关**（2.5 亿篇跨学科图谱，提供 `abstract_inverted_index` 倒排摘要） | 主程序直接 `httpx` 异步请求（`ideas.py`） |\n\n### 2. 代码落在哪？为什么普通找论文工具里没有它？\n- 普通找文工具 **`discover_papers`（`discovery.py`）不含摘要回填**：因为它只负责按年份/CCF-A/JIF 返回论文标题与链接，不需要读摘要。\n- 三级摘要回填**专门写在科研查重工具 `compare_idea` 底层的 `src/paperqa/sources/ideas.py: public_abstract()` 中**！\n\n### 3. 省流触发时机与「闯三关」流程\n系统**不会**对初搜回来的大几十篇论文全补摘要，而是等 `select_online()` 大模型精筛出最相关的 **12 篇**后，**只对这 12 篇里缺失摘要的几篇**并发调用 `public_abstract()` 闯三关：\n1. **第 1 关（Europe PMC 按 DOI 查）**：命中且归一化标题核对一致 → 直接返回；\n2. **第 2 关（OpenAlex 按 DOI 查）**：调用 `decode_openalex_abstract()` 把倒排索引拼图还原成完整摘要，校验 DOI 与标题一致 → 返回；\n3. **第 3 关（OpenAlex 改按【精确标题】查）**：很多顶会正式出版 DOI 因版权未录摘要，但作者传过**同名预印本/公开版**有摘要，按精确标题检索即可借回同名摘要兜底！\n- **防错配护栏**：第 1、2 关强制做 **DOI + 归一化标题一致性校验**，防止错误元数据（如实测捕获的 CVPRW 错配 DOI）张冠李戴拉回别的论文摘要。",
+      "tags": [
+        "数据源",
+        "OpenAlex",
+        "Crossref",
+        "arXiv"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-16",
+      "category": "glossary",
+      "section": "",
+      "title": "作者消歧（First-Author Disambiguation）",
+      "question": "多源论文合并去重时，只比对标题够不够？什么是第一作者消歧？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 链路 B「科研点子查重 `compare_idea`」→ 第 2 步右路（合并 Crossref 与 arXiv 在线候选池去重时，`src/paperqa/sources/ideas.py: rank_online()` & `authors_compatible()`）\n\n### 1. 为什么只按标题合并会出错？\n学术界经常出现**同名或近名不同论文**（例如同一方向不同团队的综述，或者 Workshop 短文与完全不同作者的同名文章），仅靠模糊标题相似度合并容易把两篇不同论文错误揉成一篇，导致 DOI、年份和摘要串台。\n\n### 2. 在本项目中的落地\n- 在 `crossref_server.py` 与 `arxiv_search.py` 解析元数据时统一抽取 **`first_author`（第一作者姓氏）**；\n- 在 `ideas.py` 的 `rank_online()` 合并 Crossref 与 arXiv 候选池时，增加 **`authors_compatible()`** 校验：只有当标题高度匹配**且**第一作者姓氏兼容（或其中一方缺失作者信息）时才允许合并为同一篇文献；否则保留为两条独立候选。",
+      "tags": [
+        "实体消歧",
+        "多源融合",
+        "数据清洗"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-17",
+      "category": "glossary",
+      "section": "",
+      "title": "Precision-First 反幻觉护栏 & [N] 参考文献溯源",
+      "question": "什么是确定性反幻觉护栏？`evidence_role` 归属降级和 `[N]` 参考文献溯源在代码里具体怎么拦的？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 链路 B「科研点子查重 `compare_idea`」→ 最后第 4 步（大模型写完对比草稿后、打印最终报告前的 Python 硬安检，`src/paperqa/sources/ideas.py: render()` & `extract_pdf_references()`）\n\n### 1. 一句话大白话直觉\n在 Prompt 里求大模型“别瞎编原句、别乱判撞车”只是**概率性劝告**；在大模型写完对比草稿后、打印报告前，用**写死的 Python `if-else` 代码当铁面安检员**，不合格当场拦截改判，才叫 **Precision-First（宁可保守标待核实，绝不撒谎或冤枉撞车）确定性护栏**。\n\n### 2. 三道代码级安检门（`src/paperqa/sources/ideas.py: render()`）\n1. **安检门 ①：查假原句（逐字子串校验）**\n   要求模型必须从原文原封不动抄一句英文原话 `quote` 当证据，Python 直接判断 `snippet in 原文段落`。哪怕模型偷偷改了一个单词或标点，代码当场翻脸不认，强行降级标为 **`待核实`**。\n2. **安检门 ②：查假原创（`evidence_role` 归属确定性降级——防张冠李戴）**\n   *真实痛点*：本地论文 `Mamba-Reg` 正文写了一句 `\"Following Vision Mamba [54], we adopt bidirectional scanning...\"`（借用前人方法），大模型看到关键词全中，容易脑热判成 `\"方法重合\"`！\n   - **第一步（逼模型填 4 选 1 出身标签 `evidence_role`）**：`own_mechanism`（本文作者原创）、`adopted_prior_work`（沿用/引用前人模块）、`ablation_or_baseline`（消融实验或对比基线）、`shared_topic_only`（仅大课题相同）。\n   - **第二步（Python 7 行代码一票否决）**：防止模型“承认是借用前人，结论却仍填方法重合”，代码直接写死：只要 `role` 不是 `own_mechanism`，哪怕模型判了 `方法重合` 或 `部分重合`，Python 一律强制改判为 **`主题相关`**！\n3. **安检门 ③：抓真源头（本地 PDF `[N]` 参考文献自动溯源）**\n   既然 `Mamba-Reg` 借用了 `[54]` 的方法，真正可能跟你撞车的老祖宗其实是 `[54]`！`extract_pdf_references()` 看到引文里有 `[54]`，自动用 `pypdf` 翻到该 PDF **最后 6 页**参考文献表，抠出第 54 条完整题录（并剥离 CVPR 页码回链 `. 1, 2, 3, 5`）贴在报告底部：`文内引用溯源：[54] Lianghui Zhu ... Vision Mamba (ICML, 2024)`。",
+      "tags": [
+        "反幻觉",
+        "护栏",
+        "归属溯源",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-18",
+      "category": "glossary",
+      "section": "",
+      "title": "MD5 内容哈希增量入库与幂等性（source_hashes.json）",
+      "question": "什么是幂等性？为什么增量入库用文件 MD5 内容哈希而不是只看文件名或修改时间？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 离线 PDF 索引增量同步层（`src/paperqa/agents/search.py: SearchIndex.source_hashes`）；项目 1 的接口提交幂等另见 `Idempotency-Key` 唯一约束\n\n### 1. 核心概念\n- **幂等性（Idempotency）**：同一个操作重复执行 1 次和执行 100 次，系统最终状态完全一致，不会产生重复数据或副作用。\n- **为什么用 MD5 内容哈希**：文件名不变不代表内容没变（用户可能用新版 PDF 覆盖了同名旧文件）；文件修改时间在复制/同步盘场景下又容易漂移。MD5 对文件内容做摘要，内容一字节变化哈希就变。\n\n### 2. 在本项目中的四种边界态治理（`search.py`）\n通过持久化 **`source_hashes.json`**（对已有生产库懒加载回填仅 0.44s，零重索引）：\n- **文件未变**：MD5 一致 → 直接跳过（80 篇仅 0.51s）。\n- **同名替换**：MD5 变化 → 自动 `delete_document()` 清掉旧 Tantivy 记录并重新入库。\n- **损坏/空 PDF**：捕获 `ValueError | ImpossibleParsingError` 写入不可恢复标记并绑定当前 MD5 → 后续永久跳过，不浪费算力死循环。\n- **网络临时报错**：标记瞬态 `ERROR` → 下次同步自动重试，保证最终一致性。",
+      "tags": [
+        "MD5",
+        "增量索引",
+        "幂等性",
+        "可靠性"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-19",
+      "category": "glossary",
+      "section": "",
+      "title": "HTTP 429 限流、异常分层捕获与优雅降级",
+      "question": "`httpx.RequestError` 和 `httpx.HTTPStatusError` 有什么区别？为什么一个漏抓会导致整批入库崩掉？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 离线 PDF 入库元数据补全容错（修复上游 Bug：`clients/client_models.py` + `docs.py` + `pdf_citation.py` 首页兜底）与链路 B 在线检索单路容错\n\n### 1. `httpx` 异常继承层次（真实排错现场）\n- `httpx.HTTPError`（基类）\n  - ├── `httpx.RequestError`：断网、DNS 失败、连接超时（**还没收到 HTTP 响应**）\n  - └── `httpx.HTTPStatusError`：服务端正常返回了响应，但状态码是 `4xx / 5xx`（如 **`429 Too Many Requests`**、`403`、`502`）\n\n### 2. PaperQA2 上游源码 Bug 与修复\n- 原版 `DOIOrTitleBasedProvider.query()` 只写了 `except httpx.RequestError`，遇到外部元数据接口返回 `429` 限流时异常穿透出去，直接打断 `gather_with_concurrency`，导致整批本地 PDF 入库崩溃。\n- **我们的修复**：改为捕获基类 `httpx.HTTPError`，并在 `MetadataPostProcessor` 和 `docs.py` 加兜底降级，无缝切到 `pdf_citation.py` 抽取 PDF 首页本地元信息。\n- **实测验证**：在双外部元数据接口同时模拟 `429` 时，本地 PDF 依然 100% 稳定入库。",
+      "tags": [
+        "HTTP 429",
+        "httpx",
+        "优雅降级",
+        "源码排错"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-20",
+      "category": "glossary",
+      "section": "",
+      "title": "异步并发（asyncio.gather）与并发限流",
+      "question": "Python 的 `asyncio` 适合什么场景？本项目哪些地方用了异步并发，又怎么避免并发太高撞限流？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 贯穿「链路 A `aget_evidence` 并发读块总结（`docs.py`）」与「链路 B 第 2 步本地 + Crossref + arXiv 三路并发召回及并发补摘要（`ideas.py: retrieve()`）」\n\n### 1. 核心原理\nPython 受 GIL 限制，多线程跑 CPU 计算没法真并行；但 AI Agent 90% 的时间都在**等待网络 I/O**（等 LLM 返回、等百炼 Embedding、等 Crossref/arXiv/OpenAlex HTTP 响应）。`asyncio` 基于单线程事件循环（Event Loop），在等待一个网络请求时自动切去发下一个，零线程切换开销。\n\n### 2. 在本项目中的落地\n- **查重双路并行**：`compare_idea` 用 `asyncio.gather` 同时跑“本地向量索引检索”和“Crossref + arXiv 在线检索”，把原本串行叠加的延迟压缩为 `max(本地, 在线)`。\n- **单路异常隔离**：`crossref_search(..., errors=...)` 逐条捕获单路失败，某一条查询超时或 429 不影响其它健康查询汇总。\n- **并发度权衡教训**：实验 A 评测脚本开 `--concurrency 3` 批量并发压外部学术接口时，直接触发了 arXiv/Crossref 限流（429），这也印证了生产环境调用免费外部 API 必须配**令牌桶限流 + 指数退避重试**。",
+      "tags": [
+        "Asyncio",
+        "并发编程",
+        "工程实践"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-21",
+      "category": "glossary",
+      "section": "",
+      "title": "结构化 Trace 与可观测性（Observability / P95 延迟）",
+      "question": "什么是 Agent 的 Trace 可观测性？P95 延迟是什么意思？为什么它对调优至关重要？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 全链路运行监控与排障层（`ask_local.py: save_run_trace()` 自动落盘 `.cache/traces/*.json` + `ideas.py: LAST_TRACE` 查重各阶段耗时统计）\n\n### 1. 核心概念\n- **Trace（全链路追踪）**：把一次多步 Agent 执行拆解成结构化的阶段日志（每一步调了什么工具、耗时多少、返回了几条候选、报了什么错、花了多少 Prompt/Completion Token），落盘保存供事后回溯。\n- **P95 延迟**：把所有请求耗时从小到大排序，第 95% 分位点的值（意味着 95% 的请求都比它快）。相比“平均耗时”，P95 更能暴露长尾卡顿（比如偶尔某次外部 API 超时拖慢用户体验）。\n\n### 2. 在本项目中的落地（`ask_local.py` & `ideas.py`）\n- 每次运行自动把全链路指标写入 `.cache/traces/*.json`（支持 `--trace` 终端摘要打印），包含查重各阶段耗时、`pdf_reparse_count`、各数据源命中数/错误明细与 Token 汇总。\n- **实战价值**：正是靠这份结构化 Trace，实验 A 跑完后我们不到 2 秒就定量查明“15 篇全网未命中全部卡在 `in_pool=False` 且 4 篇撞了 Crossref 429”，直接指导后续优化方向。",
+      "tags": [
+        "Trace",
+        "可观测性",
+        "P95"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-22",
+      "category": "glossary",
+      "section": "",
+      "title": "消融实验（Ablation Study）、Recall / 转化率与 Error Analysis",
+      "question": "什么是控制变量消融实验？怎么用 Recall、转化率和 Error Analysis 向面试官证明你的优化真实有效？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ 离线量化评测与误差归因体系（`evals/generalization_eval/run_ablation.py` 36 题跨学科盲测消融 + `bench_scale.py` 80 篇规模压测）\n\n### 1. 四大科学评测概念\n- **控制变量消融（Ablation Study）**：在同一套测试集、同一模型底座下，只改变要验证的模块（`v0 旧基线` vs `v2 当前定版`），用真实差值证明改进有效，而不是拍脑袋说“感觉变好了”。\n- **候选池召回（Pool Recall）**：目标论文有没有进第一阶段召回池（决定系统准确率上限）。\n- **候选池 → Top-1 转化率**：进池的样本里最终排到第 1 的比例，用来把**召回问题**和**排序/推理问题**彻底解耦。\n- **Error Analysis（误差归因）**：逐条拆解失败样本的根因分布，指导下一轮迭代。\n\n### 2. 在本项目中的严谨落地（`evals/generalization_eval/`）\n- 严格隔离早期诊断集与 **36 题全新跨学科盲测集**（自动校验零模型名/题名泄露，人工剔除 4 篇 Review 综述）。\n- 结果证明：**本地未见论文 Top-1 = 100%**，**候选池 → Top-1 转化率 = 100%（21/21）**，开放全网盲测从 **7.7% 升至 42.3%（5.5×）**，且精准归因全部 15 篇失分均源于 Crossref 仅搜标题与非 CS 刊不在 arXiv。",
+      "tags": [
+        "消融实验",
+        "Error Analysis",
+        "量化评测",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "gl-23",
+      "category": "glossary",
+      "section": "",
+      "title": "Aviary（fhaviary：PaperQA2 底层轻量级 Agent 环境框架）",
+      "question": "Aviary 是什么？为什么之前没怎么听过？它和 LangGraph 相比是怎么管理 Agent 循环和状态的？",
+      "answer": "> 📍 **项目定位**：项目 2（PaperQA2）→ Agent 底层运行环境与工具调度骨架（`pyproject.toml` 依赖 `fhaviary`；核心实现在 `src/paperqa/agents/env.py: PaperQAEnvironment` 与 `main.py: run_aviary_agent()`）\n\n### 1. 一句话直觉（为什么之前没听过？）\n`Aviary`（PyPI 包名 `fhaviary`）是 **PaperQA2 官方同一家团队（美国 AI for Science 机构 FutureHouse）** 自研开源的轻量级 Agent 环境库。PaperQA2 为了不引入臃肿的 LangChain 全家桶，自己模仿强化学习 **OpenAI Gym“打回合制游戏”** 的模式写了这套极简骨架。\n\n### 2. 核心四大积木（比 LangGraph 更轻、更直白）\n1. **`Environment`（游戏场地，本项目子类 `PaperQAEnvironment`）**：只定义两个核心动作：\n   - `await env.reset()`：开新局，初始化空白共享背包 `EnvironmentState`，返回首条观察消息与工具列表；\n   - `await env.step(action)`：走一步，执行模型选中的工具函数，返回 `(obs 观察结果, reward 奖励分, done 是否结束, truncated 是否截断)`。\n2. **`Tool.from_function(fn)`（函数自动变工具）**：自动读取 Python 函数的类型注解和 Docstring 生成 JSON Schema；**最妙的是自动隐藏 `state: EnvironmentState` 参数**——大模型看不见内部状态也不会瞎填，Python 执行时由 `aviary` 在后台自动注入共享状态背包。\n3. **`ToolSelector`（出牌玩家）**：极薄的 LLM 封装，每轮看着历史消息和工具菜单，通过 `tool_choice` 强制选出一个工具调用，直到调用 `complete` 工具使 `done = True` 结束 `while not done:` 循环。\n4. **`ToolRequestMessage` / `ToolResponseMessage`**：标准化的工具请求与执行结果消息对象。\n\n### 3. 与项目 1（LangGraph）的对比记忆\n| 对比维度 | 项目 1：LangGraph | 项目 2：Aviary (`fhaviary`) |\n|---|---|---|\n| **核心抽象** | 有向状态图（`State + Node + Conditional Edge`） | 强化学习环境循环（`reset + while not done: env.step`） |\n| **状态传递** | 节点返回字典增量更新图 `State` + PostgreSQL 持久化 | 单一内存 `EnvironmentState` 对象隐式注入各工具函数 |\n| **适用场景** | 多分支人工中断恢复（`interrupt`）的严肃业务流 | 工具边界清晰、自主探索收集证据的科研问答 Agent |",
+      "tags": [
+        "Aviary",
+        "Agent框架",
+        "环境循环",
+        "LangGraph对比"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01"
+    },
+    {
+      "id": "p1-ov-01",
+      "category": "project1",
+      "section": "overview",
+      "title": "01. 项目定位、业务价值与个人职责",
+      "question": "一语成策解决什么问题？它与企业 Agent 应用有什么联系？",
+      "answer": "### 一句话介绍\n**一语成策（QLLM-Agent，xie2）是面向组合优化任务的单 Agent 工具调用系统。** 用户用自然语言描述人员分配、选取、路径等需求，系统通过多轮交互把需求变成可以计算的结构化实例，调用确定性建模与求解程序，最后返回可解释的结果。\n\n### 用户真正遇到的困难\n用户知道业务要求，却通常不会写数学模型、构造 QUBO、配置求解器。自然语言还可能缺少成本、容量、候选关系，或者在多轮沟通中不断修改要求。系统需要记住已确认的信息，识别缺失项，防止模型补造数据，并将结果绑定到正确的问题版本。\n\n### 与企业实际应用 Agent 的联系\n| 项目中的工作 | 企业应用中对应的问题 |\n| --- | --- |\n| 抽取业务事实、追问缺失字段 | 工单受理、订单录入、审批资料补齐 |\n| 模型选择工具，程序检查权限和状态 | 受约束的业务操作与 API 编排 |\n| 草稿保存有效事实、支持用户修改 | 长流程业务状态管理 |\n| PostgreSQL checkpoint 暂停和恢复 | 跨请求、跨进程继续办理业务 |\n| 后台异步求解、任务状态查询 | 报表生成、批处理、耗时分析服务 |\n| 结果复核与证据约束 | 对外回答可追溯，避免夸大系统结论 |\n\n**项目的 Agent 价值在于将不确定的语言理解接入可控的业务执行流程。** 求解算法提供领域能力；状态、工具、异常处理和服务链路让能力能够被用户持续使用。\n\n### 我的工作范围\n面试可表述：参与 LangGraph 状态与工具调用流程的搭建，负责 QUBO 之前的多轮建模链路、信息抽取与更新保护，并参与 Qwen 的本地部署和服务集成。具体个人贡献应以自己能解释的改动和实验记录为准，不把已有求解器、共享编译器或 AI 辅助生成的全部代码说成独立原创。\n\n### 当前能力边界\n- 架构是**单 Agent + 工具循环**，不是多 Agent 协作，也不是 Plan-and-Execute。\n- 已讨论的支持类型有 assignment、generalized_assignment、knapsack、graph_coloring、maximum_clique、maximum_independent_set、vertex_cover、maximum_cut、traveling_salesman。\n- 支持某类问题建模，不等于对该类问题已有完整的可行性预检查或全局最优保证。\n- 当前没有在这段学习记录中确认跨对话长期偏好记忆、RAG 或 MCP 接入。\n\n### 本资料的版本说明\n本资料整理于 2026-11-27，依据本对话中的实现核对、调试复盘与学习记录。此次读取服务器最新 README 的连接尝试未成功，因此近期新增功能与最新实验数字仍需核对。文中把“已讨论的实现”“历史验证”和“待实施优化”分别标明，不将设计建议写成上线成果。18 道题按本轮复习主线整理，保留相关追问与纠正，不作为逐字聊天转录。",
+      "tags": [
+        "项目介绍",
+        "业务闭环",
+        "职责边界"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-01",
+      "category": "project1",
+      "section": "interview",
+      "title": "01. 项目介绍、业务闭环与个人贡献",
+      "question": "请介绍一下这个项目：解决什么问题，完整流程是什么，你负责哪一部分？",
+      "answer": "### 面试问题\n请介绍一下这个项目：解决什么问题，完整流程是什么，你负责哪一部分？\n\n### 可以直接讲的回答\n项目面向有组合优化需求、但不会数学建模的用户。用户用自然语言描述业务，系统抽取结构化信息并通过多轮交互补齐缺失内容；确定性程序将业务实例转换为 Optimization IR，再编译成 QUBO；用户选择求解器并发起后台求解，程序解码、复核业务约束，最后由模型组织结果说明。\n\nQwen 负责理解语言、抽取和更新建议、在受控工具集合中选择下一步以及组织回答。LangGraph 管理状态、分支与暂停恢复。确定性程序负责建模、编译、执行保护与结果复核，求解器负责搜索解。\n\n我主要参与 QUBO 之前的 Agent 流程，包括 LangGraph 编排、工具调用、草稿与证据保护，并参与 Qwen 本地部署和后端集成。我的重点是让自然语言需求经过多轮补充后，稳定地进入已有优化计算能力。\n\n### 追问与答案\n**为什么要引入 LangGraph 和 PostgreSQL？**\n如果对话只保存在 Python 进程内字典，进程退出或重启会丢失内存状态。持久化状态和执行快照后，可以按会话恢复。仅关闭浏览器不一定使后端字典立刻消失，不能把所有“断开”混为一谈。\n\n**昨天暂停的任务如何继续？**\n后端取得 session_id，使用相同值作为 LangGraph thread_id，加载持久化状态并按等待节点协议 resume，再构建模型请求。不是仅把聊天记录发给 Qwen，让它猜执行进度。\n\n**固定程序是否保证绝对正确？**\n不保证。还需检查抽取事实、编译语义、求解输出及业务约束。程序确定性只是输入相同通常行为可重复，并非没有 Bug。\n\n### 本轮回答与纠正\n本轮已能独立描述自然语言到求解结果的主链路，并划分模型、LangGraph 和程序职责。需要把“固定性程序保证准确”改为“把关键计算交给可验证的程序，并进行复核”。个人贡献避免覆盖自己未参与的全部求解器实现。\n\n### 学习结果与复习要求\n已建立项目全景；复习目标是不看答案用 90 秒讲完，并能解释为什么浏览器断开、进程重启和任务取消是不同事情。",
+      "tags": [
+        "项目介绍",
+        "个人贡献",
+        "业务价值"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-01",
+      "category": "project2",
+      "section": "overview",
+      "title": "1. 项目背景与三大核心能力",
+      "question": "这个项目要解决科研调研中的什么痛点？能完成哪些具体任务？",
+      "answer": "### 项目定位\n基于开源科学文献问答框架 **PaperQA2** 进行国产模型适配与深度二次开发的 **科研文献问答与想法创新性查重 Agent**。\n\n### 解决的五大真实痛点\n1. **通用 LLM 查重漏检且爱编造**：容易编造不存在的论文、DOI 或原文句子。\n2. **引用归属张冠李戴**：论文 A 只是在 Related Work 引用了论文 B 的方法，普通 RAG 会误判论文 A 与想法“方法重合”。\n3. **本地查重重复解析慢**：旧方案每次都要用 `pypdf` 全盘重扫目录，80 篇 PDF 单次扫描耗时近 1 分钟。\n4. **学术 API 限流导致入库雪崩**：Crossref / Semantic Scholar 一返 `429`，原版 PaperQA2 整批入库直接崩溃。\n5. **缺乏科学量化评估**：很多 AI Agent 项目只跑几个 Demo，缺乏防泄露盲测与消融归因。\n\n### 三大核心业务场景\n- **本地私有文献库深度问答**：将 PDF 放入 `papers/`，支持带具体 PDF 页码溯源的精准问答。\n- **全网文献发现与硬条件筛选**：支持按年份、**CCF-A 顶会**、**期刊影响因子（JIF）**硬过滤，并自动标注本地库是否已有该文。\n- **中英跨语言科研想法查重（核心亮点）**：输入一段中文科研点子，并行检索本地 PDF 库与全球开放文献，输出结构化相似/差异分析及**逐字核验原句**。",
+      "tags": [
+        "项目概述",
+        "核心痛点",
+        "场景"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-02",
+      "category": "project2",
+      "section": "overview",
+      "title": "2. 系统 6 层技术架构与技术栈清单",
+      "question": "整套系统分为哪几层？每一层用了哪些核心技术与源码模块？",
+      "answer": "```text\n用户提问 (ask_local.py)\n  ↓\n[1. 模型底座层] DeepSeek (Agent非思考 + 主模型) + 阿里云百炼 text-embedding-v4 (1024维) + LiteLLM\n  ↓\n[2. Agent编排层] PaperQA2 Tool-Calling 循环 (tools.py / env.py)\n  ├── 本地问答 ──▶ [3. 本地索引层] pypdf + Tantivy倒排 + 预计算向量 + source_hashes.json (MD5增量)\n  ├── 全网发现 ──▶ [5. 学术发现层] discover_papers + Crossref MCP + arXiv + CCF-A/JIF硬过滤\n  └── 想法查重 ──▶ [4. 查重引擎层] compare_idea (双路并行 + MMR重排 + 三级摘要 + 反幻觉归属护栏)\n  ↓\n[6. 工程保障层] --trace 全链路落盘 + 48项自动化单测 + 36题盲测消融 & 80篇规模压测\n```\n\n### 原生框架 vs 本人深度改造边界\n| 归属 | 核心模块 |\n|---|---|\n| **PaperQA2 原生能力** | `aviary` 多步工具循环骨架、`paper_search`/`gather_evidence`/`gen_answer` 基础问答流、`SearchIndex` 基础结构 |\n| **本人自研与源码改造** | 国产模型与 Thinking 模式冲突适配；完整自研 `compare_idea` 查重子系统与 `discover_papers`；MD5 增量入库与 `429` 无损降级；修复 **4 个上游源码 Bug**；搭建全链路 `--trace`、48 条单测与 36 题跨学科盲测体系 |",
+      "tags": [
+        "系统架构",
+        "技术栈",
+        "原生vs自研"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-03",
+      "category": "project2",
+      "section": "overview",
+      "title": "3. 核心自研模块：compare_idea 混合双路查重与反幻觉护栏",
+      "question": "科研想法查重引擎内部是如何分阶段执行的？",
+      "answer": "### 四阶段流水线（`src/paperqa/sources/ideas.py`）\n1. **结构化拆解与双路查询**：将中文科研想法拆为 `Task / Method / Mechanism / Benefit` 四要素，并生成 **1 条宽查询（保召回）+ 2–4 条窄查询（精命中）**。\n2. **本地与全网并行召回（`asyncio.gather`）**：\n   - **本地路（`indexed_local_passages`）**：直接复用 `SearchIndex` 缓存分块与 1024 维预计算向量（0 次重解析 PDF）；执行连字/断行清洗与 IEEE/MDPI 参考文献区剥离；结合**向量余弦 + 语料 IDF + MMR（λ=0.78）**在 Top-5 论文中各挑最多 4 段互补证据，并加跨领域阈值门控（`vec_max >= 0.38` 或 `lex_norm >= 0.25`）。\n   - **在线路**：并行调 **Crossref**（单条容错隔离）+ **arXiv** → 标题归一化 + 第一作者姓氏消歧合并 → LLM 标题摘要精筛（`select_online`）→ 缺摘要论文走 **Europe PMC → OpenAlex DOI → OpenAlex 精确题名** 三级回填（带 DOI-标题一致性校验）。\n3. **证据对比**：本地 MMR 证据段与在线摘要并行输入对比模型，逐篇输出相似点、差异点、`evidence_role` 及原句摘录。\n4. **确定性反幻觉护栏**：\n   - **引文逐字核验**：`snippet in evidence_text` 不通过强制降级为 `待核实`；\n   - **引用归属降级 + `[N]` 溯源**：非自提方法强制降级为 `主题相关`，并解析 PDF 参考文献把 `[54]` 溯源回原作者题录。",
+      "tags": [
+        "compare_idea",
+        "MMR",
+        "反幻觉护栏"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-04",
+      "category": "project2",
+      "section": "overview",
+      "title": "4. 可靠性工程：增量入库与 4 项 PaperQA2 上游源码 Bug 修复",
+      "question": "在稳定性与底层源码层面做了哪些硬核工程改造？",
+      "answer": "### MD5 内容哈希增量入库（`source_hashes.json`）\n- 无变更 PDF 直接跳过（80 篇仅 **0.51s**）；\n- 同名文件被替换时测出 MD5 变化，自动清旧索引并重入库；\n- 损坏/空 PDF（`ValueError | ImpossibleParsingError`）永久跳过不死循环，网络瞬态 `ERROR` 下次自动重试。\n\n### 修复的 4 项 PaperQA2 上游源码缺陷\n| 序号 | 源码位置 | 原生 Bug 根因 | 修复方案 |\n|---|---|---|---|\n| 1 | `clients/client_models.py` | 仅捕获 `httpx.RequestError`，漏抓 `HTTPStatusError`（429/5xx）致并发入库崩盘 | 改为捕获 `httpx.HTTPError` + 降级至 `pdf_citation.py` 首页本地元信息抽取 |\n| 2 | `agents/search.py` | Tantivy 默认分词器拆开 `.` 和 `_`，`delete_document()` 删除单篇时误伤同前缀文件 | 改为精确短语查询 + 波及非目标文档自动补回 |\n| 3 | `agents/search.py` | 用 `if not self._index_files` 判空，删除最后一条记录后从 `files.zip` 复活旧数据 | 新增显式标志位 `self._index_files_loaded` 区分未加载与已加载为空 |\n| 4 | `agents/search.py` | `reap_opened_index_cache()` 遍历缓存字典时原地删除引发 `RuntimeError` | 改为遍历 `list(_OPENED_INDEX_CACHE.items())` 快照 |\n\n### 自动化测试覆盖\n沉淀 5 套本地 `unittest` 测试套件共 **48 项单测 100% 通过**（查重逻辑 22 + 索引入库与 429 降级 4 + arXiv 检索 3 + MCP 发现 11 + 链接处理 8）。",
+      "tags": [
+        "源码Bug修复",
+        "增量入库",
+        "48项单测"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-05",
+      "category": "project2",
+      "section": "overview",
+      "title": "5. 量化实验报告总览（实验 A 盲测消融 + 实验 B 规模压测 + 实验 C 本地问答实测）",
+      "question": "这套系统经过了哪些严格的量化评测？具体数据表现如何？",
+      "answer": "### 实验 A：36 题跨学科隐藏标题盲测消融（旧基线 v0 vs 当前定版 v2）\n测试集与开发诊断集零重叠、自动校验零模型名/题名泄露，覆盖 10 篇本地未见论文 + 26 篇 OpenAlex 2024–2025 跨 4 学科原创方法论文：\n\n| 测试分组 | 旧基线 v0 Top-1 | 当前定版 v2 Top-1 | 提升幅度 | 关键亮点 |\n|---|---:|---:|---:|---|\n| **本地未见论文（10 题）** | 80.0% (8/10) | **100.0% (10/10)** | **+20.0pp** | 零漏召回，均耗时 93.6s → 78.3s |\n| **开放全网跨学科（26 题）** | 7.7% (2/26) | **42.3% (11/26)** | **5.5×** | CV/遥感达 **71.4% (5/7)**；候选池→Top-1 转化率 **100% (21/21)** |\n| **跨领域防污染（19 题）** | 19/19 | **18/19 (94.7%)** | — | 生物/材料/NLP 查重几乎零本地遥感误报 |\n| **全部 36 题总计** | 27.8% (10/36) | **58.3% (21/36)** | **2.1×** | 核验原句支持率 13.9% → **30.6% (2.2×)** |\n\n### 实验 B：本地文献库规模扩展压测（16 / 50 / 80 篇 PDF）\n\n| 本地库规模 | 增量无变更同步 | 旧版均耗时 (pypdf全扫) | 新版均耗时 (索引复用) | 检索加速比 | Top-5 召回变化 |\n|---:|---:|---:|---:|---:|---:|\n| **16 篇** | 0.244s | 22.513s | **0.999s** | **22.53×** | 6/10 → **7/10** |\n| **50 篇** | 0.418s | 43.888s | **2.459s** | **17.85×** | 6/10 → **9/10** |\n| **80 篇** | 0.510s | 59.177s | **3.228s** | **18.33×** | 6/10 → **9/10** |\n\n### 实验 C：链路 1（本地 PDF 精读问答）端到端实测（8 题，`evals/local_qa_eval/`）\n在 16 篇本地 PDF 上，基于国产底座（DeepSeek + 百炼 1024 维向量）运行 5 道库内精读事实题（覆盖优化器、核心模块、2026 IEEE TGRS 论文冷门超参 `τ0=0.5 / τmin=0.1 / γ=0.04` 与 5 项评价指标）+ 3 道库外/虚构实验拒答题（AlphaFold 3、MambaHSI 虚构 BraTS 2023 脑肿瘤实验、钙钛矿太阳能电池）：\n\n| 评测维度 | 实测结果 | 关键亮点 |\n|---|---:|---|\n| **意图路由准确率（纯链路 1）** | **8/8 (100.0%)** | 全部走 `paper_search → gather_evidence → gen_answer`，**0 次误触 `compare_idea` 或 `discover_papers`** |\n| **库内事实精读准确率 (5 题)** | **5/5 (100.0%)** | 冷门数值与模块名全部精准命中 |\n| **PDF 物理页码引用准确率 (5 题)** | **5/5 (100.0%)** | 全部命中 PDF 真实正文物理页码区间（如 `MambaHSI` 第 5–6 页、`LRCS-Mamba` 第 8–9 页） |\n| **库外/虚构指标拒答率 (3 题)** | **3/3 (100.0%)** | 问虚构 BraTS 2023 时主动引第 6–7 页原文反驳“该文只测了 4 个遥感数据集，未涉及 BraTS” |\n| **端到端均耗时 / P95** | **24.52s / 45.45s** | 除 `L01` 顺带触发 1 篇新 PDF 遇 Semantic Scholar `429` 降级入库外，其余 7 题纯问答均耗时 **22.3s** |\n| **平均 Token 消耗** | **65,797** | 原生 PaperQA2 Map-Reduce 并发精读 5000 字符大块开销偏高（`L02` 4 轮精读耗 106k），后续可调小 `chunk_chars` 或限轮次降本 |",
+      "tags": [
+        "实验A",
+        "实验B",
+        "量化指标",
+        "实验C"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-12-01"
+    },
+    {
+      "id": "p2-iv-00",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q0（开场必考）：目前存在什么问题？项目做了什么解决它？你主要做了哪些部分？",
+      "question": "面试官开场经典三连问：目前存在什么问题？你的项目做了什么解决了它？你在里面主要做了哪些部分？",
+      "answer": "### 90 秒直接可背口播版（问题痛点 → 解决方案与结果 → 个人职责边界）\n\n#### 1. 目前存在什么问题？（3 个真实痛点，约 25 秒）\n1. **通用大模型查文献爱编造且读不到私有库**：科研人员在读论文或构思新 Idea 查新时，通用大模型容易编造不存在的论文、DOI 或引文，也无法读取本地私有 PDF 库。\n2. **开源框架缺跨语言查新能力且极易张冠李戴**：开源 PaperQA2 虽然能做本地 PDF 问答，但强绑定欧美付费模型、**没有“中文科研想法跨语言查重”能力**；直接用普通 RAG 查重还会把“论文 A 在 Related Work 引用前人论文 B 的方法”误判成“论文 A 与你方法重合”。\n3. **工程落地存在性能与稳定性硬伤**：最初本地查重每次用 `pypdf` 全盘重扫 PDF（80 篇耗时近 1 分钟）；原版 PaperQA2 批量入库时一旦外部学术 API 返回 `429` 限流就会整批崩溃。\n\n#### 2. 你的项目做了什么解决了它？（核心方案与量化结果，约 35 秒）\n- 我基于 **PaperQA2（`aviary` 单 Agent 工具循环骨架）** 完成国产双模型适配（**DeepSeek + 阿里云百炼 `text-embedding-v4` 1024 维向量**），落地了覆盖 **「本地 PDF 带物理页码精读问答」「全网 CCF-A/JIF 硬指标找文（Crossref MCP）」「中英跨语言科研想法查重（`compare_idea`）」** 三大链路的科研助手。\n- **核心落地结果**：\n  - **本地查重提速提准（实验 B）**：80 篇 PDF 检索耗时从 **`59.18s` 降至 `3.23s`（18.3×）**，Top-5 召回从 **`60%` 升至 `90%`**，无变更 MD5 增量同步仅 **`0.51s`**；\n  - **跨学科零泄露盲测（实验 A，36 题）**：本地未见论文 Top-1 **`100% (10/10)`**，开放全网 Top-1 从 **`7.7%` 升至 `42.3%`（5.5×）**，**候选池 → Top-1 转化率 `100% (21/21)`**，跨领域防本地污染 **`94.7% (18/19)`**；\n  - **本地精读问答实测（实验 C，8 题）**：意图路由 **`8/8`**、库内事实 **`5/5`**、物理页码引用 **`5/5`**、库外/虚构指标拒答 **`3/3`** 全部 **`100%`**。\n\n#### 3. 你主要做了哪些部分？（先划清原生边界，再亮 4 块自研硬活，约 30 秒）\n> **主动划边界（赢信任红线）**：`aviary` 多步工具循环、`paper_search / gather_evidence / gen_answer` 基础问答骨架和 `SearchIndex` 基础结构复用自开源 PaperQA2；**我个人重点完成了以下 4 大核心改造与自研**：\n\n1. **国产双模型与协议适配（`ask_local.py`）**：接入 DeepSeek 与阿里云百炼 1024 维向量，解决 DeepSeek Thinking 模式与强制 `tool_choice` 的 400 协议冲突，定制受控工具白名单与物理页码引用约束。\n2. **核心自研 `compare_idea` 查重引擎与三道确定性反幻觉护栏（`ideas.py`）**：\n   - 设计四要素拆解 + 宽/窄互补英文查询，用 `asyncio.gather` 三路并行召回；\n   - 重构本地检索，复用预计算 1024 维向量 + 语料级 IDF + 跨领域门控（`0.38/0.25`）+ MMR（`λ=0.78`）并剥离参考文献与连字噪声；\n   - 线上融合 Crossref（MCP `stdio` 子进程 + CCF-A/JIF 硬过滤）与 arXiv，加入第一作者姓氏消歧、LLM 精筛与 `Europe PMC → OpenAlex` 三级摘要回填；\n   - 落地 **逐字子串校验 + `evidence_role` 归属强制降级 + PDF 倒数 6 页 `[N]` 参考文献溯源** 三道 Python 代码硬护栏。\n3. **可靠性工程与 4 项 PaperQA2 上游源码 Bug 修复（`search.py` / `client_models.py`）**：基于 `source_hashes.json` 实现 MD5 四态增量同步，亲手定位并修复 `httpx` 漏抓 `429 HTTPStatusError`、Tantivy 路径分词误删、空字典复活旧记录、缓存迭代删键崩溃 4 个上游源码缺陷。\n4. **可观测性与科学评测闭环（`evals/` & `tests/`）**：打通 `.cache/traces/*.json` 全链路耗时与 Token 追踪，沉淀 **48 项离线单元测试** + **实验 A/B/C 三大实测报告**，并完成透明的 Error Analysis。\n\n---\n\n### 面试官紧接着最爱追问的 3 句话（顺手准备）\n- **“为什么不用 LangGraph 从零搭？”** → 见 `Q1`（不重复造学术检索轮子，重点攻克原版缺失能力与源码稳定性）。\n- **“你们 4 个数据源全走了 MCP 吗？”** → 见 `Q18`（仅 Crossref 1 个走 MCP `stdio`，arXiv/Europe PMC/OpenAlex 走 `httpx`）。\n- **“开放全网 42.3% 为什么没更高？”** → 见 `Q4`（转化率已 100%，15/15 未命中全卡在源头召回盲区与并发限流，下一步补 OpenAlex 摘要检索）。",
+      "tags": [
+        "开场必考",
+        "项目介绍",
+        "个人职责",
+        "STAR口径",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01"
+    },
+    {
+      "id": "p2-iv-01",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q1：为什么基于 PaperQA2 二开，而不是用 LangChain 从零搭？",
+      "question": "面试官问：为什么不自己从零写一个 RAG Agent，而要基于 PaperQA2 二次开发？哪些是你做的？",
+      "answer": "**回答思路（展现工程选型观 + 划清边界）**：\n1. **不重复造轮子**：PaperQA2 在学术问答的底层抽象很成熟（Tantivy 全文 + 分块向量 + 多步 Tool-Calling 证据循环），从零搭一遍基础骨架投入产出比低。\n2. **直击原版三大短板**：原版强绑定欧美生态、**没有“中文科研想法跨语言查重”能力**、且在大规模本地入库和 API 限流下存在多个源码级 Bug。\n3. **明确自研边界**：我保留了它的底层循环骨架，重点完成了 **国产模型/Thinking 协议适配**、**完整自研 `compare_idea` 查重引擎与反幻觉护栏**、**MD5 增量入库与 4 个上游源码 Bug 修复**，以及 **36 题盲测消融与 80 篇压测**——这更贴近大厂接手存量系统做深度优化的真实工作。",
+      "tags": [
+        "技术选型",
+        "开场必考"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-02",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q2：讲讲你在 PaperQA2 源码里修过的最硬核的 Bug？",
+      "question": "面试官问：你说修过 4 个上游开源源码 Bug，挑 2 个最典型的讲讲怎么定位和修复的？",
+      "answer": "**推荐重点讲这两个（最有说服力）**：\n\n1. **双 429 限流导致整批入库崩溃（`client_models.py`）**\n   - *现象*：批量入库本地 PDF 时，只要外部元数据接口限流返回 `429`，整个并发任务直接中断。\n   - *定位*：追进 `DOIOrTitleBasedProvider.query()` 源码发现它只 `except httpx.RequestError`，而 `429` 抛出的是 `httpx.HTTPStatusError`，直接穿透了 `gather_with_concurrency`。\n   - *修复*：收窄为捕获基类 `httpx.HTTPError`，并在 `docs.py` 兜底降级为 `pdf_citation.py` 抽取 PDF 首页元信息，实测双 429 下仍可 100% 入库。\n\n2. **Tantivy 路径分词导致删除单篇误伤 + 空字典复活旧记录（`search.py`）**\n   - *定位*：写同名文件替换测试时发现删完旧版 PDF 要么波及同前缀文件、要么删光最后一条后旧记录又回来了。查源码发现两个坑：① Tantivy 默认分词器会把文件名里的 `.` 和 `_` 切碎；② 原代码用 `if not self._index_files:` 判断是否加载磁盘缓存，删空字典后误触发重读 `files.zip`。\n   - *修复*：分别改为精确短语查询 + 波及文档补回，以及引入 `self._index_files_loaded` 显式状态标志位。",
+      "tags": [
+        "源码排错",
+        "高分亮点",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-03",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q3：80 篇 PDF 提速 18.3× 且 Top-5 升至 90% 是怎么做到的？",
+      "question": "面试官问：你的本地查重耗时从 59.18s 降到 3.23s，召回还涨了 30 个百分点，具体改了什么？",
+      "answer": "**按“提速”和“提准”两条线讲清**：\n- **为什么提速 18.3×**：旧方案每次查重都用 `pypdf` 全盘重扫所有 PDF（CPU 密集，随文件数线性变慢）；我改成直接复用 `SearchIndex` 入库时持久化的分块和 **1024 维百炼预计算向量**，查重时只对查询做 1 次在线 Embedding，`pdf_reparse_count = 0`。\n- **为什么 Top-5 从 60% 涨到 90%**：\n  1. 跨语言语义向量打破了中英同义词鸿沟（比如英文查询写 `transformer` 也能把 `MambaHSI` 排第 1）；\n  2. 叠加**语料级 IDF** 压低领域高频词，用 **MMR（λ=0.78）** 在 Top-5 论文中各选最多 4 段不冗余证据；\n  3. 做连字/断行清洗并剥离 IEEE/MDPI 参考文献区，消除引用噪声。",
+      "tags": [
+        "性能优化",
+        "MMR",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-04",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q4：开放全网盲测 42.3% 会不会偏低？剩下 57.7% 错在哪？",
+      "question": "面试官追问：你简历写开放全网盲测 Top-1 是 42.3%，这个数字是不是有点低？",
+      "answer": "**标准四段式高情商答法（最体现科研与工程素养）**：\n1. **分层交代难度**：本地私有库未见论文已经是 **100%（10/10）**；全网 26 题是**极难盲测**——隐藏标题、作者、模型简称，只给中文机制描述，在全球 ~2.5 亿篇跨 4 学科论文里捞唯一原论文。裸基线仅 **7.7%**，我们提到了 **42.3%（5.5×）**，其中 CV 方向达 **71.4%**。\n2. **亮出转化率解耦**：**候选池 → Top-1 转化率是 100%（21/21）**，只要论文进了池子，精排和推理层零失误。\n3. **给出精确 Error Analysis**：逐条跑脚本归因 15 篇未命中，发现 **100%（15/15）卡在召回源头 `in_pool = False`**：① Crossref `query.title` 只搜标题不搜摘要，而 *Nature BME* / *JACS* 等非 CS 顶刊又不在 arXiv；② 评测并发 3 触发了多条 arXiv/Crossref `429`。\n4. **给出清晰演进方案**：后续在在线召回补入 **OpenAlex 摘要级检索**作为第 3 路来源，并配令牌桶限流，即可直接打穿该天花板。",
+      "tags": [
+        "Error Analysis",
+        "量化评测",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-05",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q5：怎么防止引文幻觉与“引用别人方法被误判为原创”？",
+      "question": "面试官问：科研查重最怕模型胡说八道或者张冠李戴，你们怎么治理幻觉？",
+      "answer": "**核心理念：不靠 Prompt 祈祷，靠确定性代码护栏兜底**\n1. **零幻觉逐字校验**：模型输出的支撑原句必须附带证据 ID，代码做严格子串校验 `snippet in evidence_text`；只要改写或漏字就强制标为 **`待核实`**，绝不冒充原文。\n2. **归属降级护栏 + `[N]` 回溯**：要求模型标注 `evidence_role`（自提方法 vs 消融对比 vs 沿用前人），非自提方法代码层**强制降级**为 `主题相关`；同时解析 PDF 末尾参考文献表，把正文 `[54]` 溯源回真正原作者（如在 `Mamba-Reg` 案中成功溯源到 `Vision Mamba (ICML, 2024)`）。",
+      "tags": [
+        "反幻觉",
+        "护栏",
+        "归属溯源"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-06",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q6：Token 涨了 3.3 倍（8.7k → 28.6k），怎么看成本与延迟权衡？",
+      "question": "面试官问：你优化后 Token 从 8,671 涨到 28,638，生产环境怎么控成本？",
+      "answer": "1. **账算清楚**：Token 增长来自每篇本地论文多给 MMR 完整证据段 + 在线 LLM 精筛和 OpenAlex 补全摘要；按 DeepSeek 定价单次仅多几分钱，换来本地 100% Top-1 与全网 **5.5×** 提升，且因索引复用与并行化，**平均延迟反而从 85.56s 降到 80.64s**。\n2. **进一步降本手段**：① 标题摘要初筛改用轻量小模型或 **BGE-Reranker（Cross-Encoder）**，大模型只做最终深度对比；② 当本地高置信度命中核心重合论文时，动态缩减在线深读数量。",
+      "tags": [
+        "成本权衡",
+        "Token优化"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-07",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q7：如何防止你的 36 题盲测集出现数据泄露或过拟合？",
+      "question": "面试官问：你怎么保证实验 A 的提升不是针对测试集调参过拟合出来的？",
+      "answer": "1. **严格隔离开发集与盲测集**：调参和修 Bug 只用早期的诊断集；最终 36 题全部从本地未测论文和 OpenAlex 2024–2025 四大学科全新采样，零重叠。\n2. **程序化防泄露**：构建脚本（`build_dataset.py`）自动校验 Prompt 中**严禁出现目标论文标题、作者名或模型缩写**，并人工剔除了 4 篇混入的 Review 综述，确保全部是原创方法论文。\n3. **控制变量消融**：同一批 36 题、同一模型、同一评测框架下，用代码开关精确切换 `v0` 与 `v2`，所有逐题 Trace 日志均可复核。",
+      "tags": [
+        "防泄露",
+        "实验设计"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-08",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q8：如果要扩展到 1 万篇 PDF、课题组多人并发，架构怎么升级？",
+      "question": "面试官问：现在是本地单机版，如果做成面向整个学院/企业的多租户并发系统怎么演进？",
+      "answer": "按四层演进：\n1. **存储层**：单机 Tantivy + 本地向量文件 → **Elasticsearch/OpenSearch + Qdrant/Milvus**，按 `tenant_id` 做多租户权限隔离。\n2. **入库层**：同步入库 → **异步消息队列（Celery / Redis Streams）** 驱动 MinerU/Docling 精细解析双栏公式表格 + 分布式令牌桶限流保护外部 API。\n3. **检索与推理层**：补入 **OpenAlex 摘要检索** + **Cross-Encoder Reranker** 压低 Token 和延迟 + Redis 语义缓存。\n4. **可观测性**：现有 JSON Trace 接入 OpenTelemetry / Langfuse，监控线上 P95、429 限流率与引文降级率。",
+      "tags": [
+        "系统设计",
+        "架构演进"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-02",
+      "category": "project1",
+      "section": "overview",
+      "title": "02. 从一句业务需求到求解结果：完整运行流程",
+      "question": "用户发来一句话后，谁提取事实、谁决定追问、何时能编译，最后怎样得到可查询的中文答案？",
+      "answer": "### 先用一分钟讲完全程\n\n用户用自然语言描述优化需求。FastAPI 接收请求后，LangGraph 建立建模会话。Qwen 根据当前草稿、工具反馈和允许工具选择下一步。抽取工具把原话整理成业务实例，资料不全时程序保留已知事实，Agent 追问并暂停。用户补充后，系统恢复同一会话，更新草稿，重新核对结构、原文依据和可行性。当前版本满足编译条件后，确定性程序把实例转换为 Optimization IR，再编译为 QUBO，保存问题并返回 problem_id。用户选择求解器后，后端创建独立的求解任务。Celery worker 通过 Redis 队列收到任务，读取已保存的问题并求解。程序把二进制结果还原为业务方案、复核约束和目标值，根据有证据支持的结果组织中文回答，最后持久化，供前端按 job_id 查询。\n\n### 贯穿案例：用户最初只给了一个成本\n\n> 请把盘点和配送分给甲、乙。每项恰好一人，每人最多一项，最低总成本。甲做盘点是 3 元。\n\n下面用这组教学数据手算一次。相同输入下，模型可能先选校验，也可能先选追问。例中的追问措辞和动作顺序用于解释执行条件，未作为线上实测日志。\n\n### 1. 收到 HTTP 请求，创建业务会话\n\nFastAPI 路由解析请求，应用层取得会话编号 session_id，启动建模图。新会话需要记录用户原话，并在 State 中区分“收到的输入”和“已经处理的输入”。程序比较 input_version 与 consumed_input_version，就知道这句话是否已经被抽取过。\n\n此时有的是会话。problem_id 要等到编译并保存问题才产生，job_id 则要等用户提交一次求解。仅凭这句话还无法给出分配方案。\n\n### 2. 程序把当前状态变成 Qwen 能读的请求\n\n建模图有 budget_guard、decide、execute_tool 和等待用户的节点。进入 decide 前程序检查运行预算。随后 allowed_actions() 根据最新状态给出可选动作。对尚未识别问题类型的新输入，初始动作是 extract_facts。\n\n决策调用由 Python 构造。messages 包含控制器指令、当前完整草稿、版本、待处理输入、缺失项、最近四条用户消息、最近六个动作和上次工具反馈。tools 携带当前允许的工具名称、说明和参数 schema。后端把请求发给本地 vLLM 服务，Qwen 返回带调用标识、工具名和参数的 tool call。\n\n例如模型选择 extract_facts，参数是 {}。草稿和用户原文由执行程序从会话与 State 读取。程序解析调用、检查参数、把动作写入 State。execute_tool 在执行前按最新状态再次检查权限，再调用 Python 函数。工具的观察结果更新到 State，后续请求用 tool_call_id 把结果与对应调用配对。这里有两次不同的模型工作：decide 选择工具，extract_facts 内部的模型调用才负责理解原文并填字段。\n\n### 3. 按九类 schema 抽取，本例走普通分配\n\n抽取请求含用户原文、统一的抽取结果 schema 和按问题类型区分的实例 schema。Qwen 可以在同一次响应中给出问题类型和该类型的字段。统一外层可以报告 ok、clarification_required 或 unsupported。成功时程序将 problem_type 与 instance 合在一起，按对应 JSON Schema 校验。格式或结构错误有一次有限的修复机会。\n\n| 用户原话 | 在本例中形成的信息 |\n| --- | --- |\n| 甲、乙；盘点、配送 | agents 和 tasks 是两份实体列表 |\n| 每项恰好一人，每人最多一项 | 符合普通 assignment 的一对一语义 |\n| 最低总成本 | objective 的方向为 minimize_cost |\n| 甲做盘点是 3 元 | scores 中一条人员、任务、数值三者对应的记录 |\n| 其他分配成本没有出现 | 其余组合的价格和是否允许仍待确认 |\n\n九类共用抽取协议，但业务字段各不相同。普通分配用 agents、tasks、objective、scores；广义分配用更丰富的人员、任务及 assignments 条目，可表达每人最多两项等容量要求；背包用 items、capacity；旅行商用 cities、distances。图类使用 nodes、edges，其中图着色另需 color_count。最大割、最大独立集、最大团和顶点覆盖即使输入形状相似，目标也不同。如果用户要求成员两两相连，却被归类为最大独立集，仅靠字段校验就可能漏检。\n\n### 4. 系统怎样决定追问还是编译\n\n在这个例子里，“最低总成本”回答的是按什么标准比较两种方案。它没有给出甲做配送、乙做盘点或乙做配送的价格。也不能从用户只报一项成本就推定其他组合禁止分配。一个能消除两种歧义的问法是：“其余三种组合都允许吗？允许的话，各自多少钱？”\n\n抽取工具可返回 missing_fields 和建议问题，将已有事实保存在部分草稿里。程序将缺失项或错误记录在会话中。allowed_actions() 发现有缺失项时会提供 ask_user；有草稿时也可以提供 validate_draft。此时编译所需的版本条件还没有满足，compile_qubo 不在允许列表里。Qwen 在允许动作中作选择。如果先校验，未解决的字段仍会阻止校验通过；如果选 ask_user，执行器把问题写入会话并进入等待。\n\n对数值的保护独立于字段齐全与否。assignment_scores_sourced() 会从原文副本中排除受支持的人数、任务数量短语以及标识符中的数字，再逐条核对成本并消耗可用数字的出现次数。这样“每项恰好 1 人”中的 1 不会替缺失成本提供依据。初次抽取出现此类无依据成本时，程序会移除这张成本表并要求补充。此检查仍可能漏过两个人员之间的价格对调。\n\n### 5. 暂停、恢复与修改：第二天也能接上这一版草稿\n\n等待节点调用 interrupt；PostgreSQL checkpointer 保存该线程的执行状态。用户回来时，后端用与 session_id 对应的 thread_id 和 Command(resume=...) 交回回复。应用恢复的是草稿、输入版本和执行进度等图状态，下次提供给 Qwen 的内容仍由程序重新构造。\n\n> 用户补充：“四种都可以。甲做配送 8 元，乙做盘点 6 元，乙做配送 4 元。刚才甲盘点的 3 元改为 5 元。”\n\n这次会话已有类型，又收到新输入，通常可选 update_draft。更新工具把原草稿和补充交给澄清模块解析增量，由程序合并为当前有效草稿。甲盘点的有效值变成 5；3 仍可能留在聊天记录里。当前草稿所表达的成本如下。\n\n| 人员 | 盘点 | 配送 |\n| --- | --- | --- |\n| 甲 | 5 | 8 |\n| 乙 | 6 | 4 |\n\n有两道时间不同的保护。刚收到用户修改、还没写新草稿时，input_version 大于 consumed_input_version，旧问题不能继续编译。合并成功后，draft_revision 加一，validated_revision、compiled_revision 和可行性检查的版本标记重置为 -1。就算上一版已经通过，程序也需要取得针对这张新表的结论。\n\n### 6. 校验、可行性预检查与编译资格\n\nvalidate_draft 对当前实例做结构与规范化校验，核对需要的原文证据和仍待补充的字段。成功后，validated_revision 对齐当前 draft_revision。合法数字能通过类型检查，能否用作某个人执行某项任务的成本还取决于业务与来源检查。\n\ncheck_feasibility 对受支持的一对一分配检查人员与任务之间能否匹配。例如两项任务都只能交给甲，且甲最多接一项，即使成本表格式完全正确，也已经可以给出冲突。如果证明不可行，程序开放追问，用户可以补充人员或修改限制。对于尚未覆盖的场景，工具可返回 unknown。\n\ncompile_qubo 的执行边界会再次检查：没有未处理输入、当前草稿通过校验、可行性检查属于当前版本，且状态为 proven_feasible 或 unknown。允许 unknown 继续表示交由后续求解处理，不能向用户报告“已经证明可行”。\n\n### 7. 确定性程序把业务实例编译为 QUBO\n\n先把人员与任务的组合变成二进制变量。以 x甲盘 表示“甲是否做盘点”，取 1 表示选中。业务实例转换成 Optimization IR 时，目标写为最小化 5×x甲盘 + 8×x甲配 + 6×x乙盘 + 4×x乙配。每项任务恰好分给一人，因此 x甲盘 + x乙盘 = 1，配送同理。每人最多一项，因此 x甲盘 + x甲配 ≤ 1，乙同理。\n\nIR 使变量、目标方向和约束具有明确含义。后续编译器按支持的规则把这些条件编码到 QUBO 的线性项与二次项中。例如“盘点恰好一人”可以用 A×(x甲盘 + x乙盘 − 1)² 表达惩罚：恰好选一人时该项为零。模型选择的是编译工具，具体系数由程序生成。编译产物还需保留变量与业务实体之间的对应，供求解后解码。\n\n程序保存这版 Problem，得到 problem_id。建模阶段在这里可以向用户返回“问题已就绪”。用户可针对同一个问题选择不同求解器或参数，分别观察结果。\n\n### 8. 用户提交求解，API 和 worker 如何交接\n\n用户选择求解器及运行参数，前端把 problem_id 和本次配置发给 FastAPI。应用服务在 PostgreSQL 保存 Job，通过 Celery 将 job_id 投递到 Redis broker，并把编号返回前端。返回 job_id 表示任务已受理；求解在独立的 worker 进程中进行。\n\n如果网络超时，同一次提交应带同一个 Idempotency-Key 重试。数据库唯一约束使重复创建可以返回已有 Job。用户决定换参数再算一次时，可以为相同 problem_id 创建另一份 Job。worker 消费消息后按 job_id 读取请求参数和相应 Problem，取得任务锁，更新状态并调用求解器。前端关闭不影响已经开始的后台计算，之后仍可用 job_id 查询。\n\n### 9. 从二进制结果回到用户的问题\n\n假设求解器返回甲做盘点、乙做配送对应的两个变量为 1，其余为 0。程序按映射解码，核对两项任务是否都恰好分给一人、甲乙是否都没有超额，再依据这版草稿重算业务成本：5 + 4 = 9 元。显示给用户的金额来自原业务目标，不能把含惩罚项和常数的 QUBO 能量直接当成报价。\n\n这个小例子只有两种合法分配，另一种是乙做盘点、甲做配送，成本为 6 + 8 = 14 元，因此手工穷举可以证明 9 元最优。实际服务能否写“最优”，取决于该次求解是否提供最优性证据。若只验证了可行性，合适的输出是：“本次找到的可行方案为甲负责盘点、乙负责配送，总成本 9 元。两项任务均已分配，每人承担一项。”如果限时内没有找到可行解，仅凭超时也不能给出“该问题无解”的结论。\n\n### 10. 回答如何送达，出错时从哪查\n\n求解链用结构化结果和确定性业务答案生成用户可读的说明。结果渲染阶段若使用 Qwen，输入是原问题与已有解，职责是忠实表达人员、任务、金额和求解结论。worker 将业务回答放入结果，保存最终任务状态并发布事件。前端可以接收进度通知，也可以查询 PostgreSQL 中持久化的结果。用户发起建模和最终取到答案，可以跨越多个 HTTP 请求。\n\n| 看到的现象 | 回溯时首先比较什么 |\n| --- | --- |\n| 用户从没说成本 1，最终却出现 1 | 用户原文、抽取模型原始响应、首次草稿和原文检查结果 |\n| 明明将 3 改成 5，最后还是按 3 计算 | 更新后的草稿、编译版本、job_id 关联的 problem_id |\n| 收到任务编号但一直没有结果 | Job 状态、队列投递记录、worker 的消费与失败事件 |\n| 人员方案正确，回答却写错金额或声称全局最优 | 结构化解、程序复核的业务目标值、自然语言渲染结果 |\n\n### 面试时如何沿源码讲这个例子\n\n在 xie2 的 src/qllm_xie2 下，从 orchestration/decision_graph.py 看节点流转，从 adapters/agent_model.py 的 decide 看请求如何构造，从 adapters/modeling_tools.py 的 allowed_actions、extract_facts、update_draft、validate_draft、check_feasibility 和 compile_qubo 看一次业务输入怎样改变可执行动作。成本依据在 adapters/source_guards.py。共享 llm_opt 的 src/nl_qubo/schemas 下有两份 JSON Schema，src/nl_qubo/adapters/assignment.py 负责普通分配实例到 IR。最后沿 web/routes/jobs.py、application/job_service.py 和 infrastructure/queue/solver_worker.py 看任务如何创建、消费和保存结果。",
+      "tags": [
+        "架构",
+        "数据流",
+        "技术栈"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p1-ov-03",
+      "category": "project1",
+      "section": "overview",
+      "title": "03. LangGraph：State、Node、Edge 与 Agent 循环",
+      "question": "LangGraph 在项目中到底管理什么？为什么工具不需要各建一个节点？",
+      "answer": "### 三个基本概念\n- **State**：图执行时共享的数据，包括当前草稿、版本、待处理输入、选定动作、执行反馈等。它不只是“运行到第几步”。\n- **Node**：执行一个阶段工作的函数，例如决策或工具执行。节点读取 State，返回要更新的字段。\n- **Edge**：图中接下来去哪个节点的规则；条件边可以根据状态选择继续、等待或结束。\n\n### 本项目的图骨架\n```text\nbudget_guard → decide → execute_tool → budget_guard\n                     ↘ 等待用户 → wait_for_human / interrupt\n满足结束条件 / 不支持 / 预算耗尽 → 结束本次运行\n```\n这是概念图，具体分支条件以实现为准。已讨论的核心节点是 budget_guard、decide、execute_tool、wait_for_human。extract_facts、compile_qubo 等是工具，集中在 execute_tool 中分发，并不各自对应一个图节点。\n\n### State 的关键字段\n| 字段 | 含义 |\n| --- | --- |\n| draft、problem_type | 当前有效业务事实与问题类型 |\n| draft_revision | 当前草稿版本 |\n| validated_revision | 最近通过校验的草稿版本 |\n| feasibility_revision | 最近做可行性检查的草稿版本 |\n| compiled_revision | 已编译的草稿版本 |\n| input_version、consumed_input_version | 用户输入是否已被处理 |\n| selected_action、selected_arguments | 本轮待执行的工具选择 |\n| last_observation、action_history | 工具反馈与近期动作记录 |\n\n### 为什么要用版本\n第一版草稿校验通过，用户又把成本从 3 改成 5，旧校验结论不能证明新草稿有效。更新时递增版本并使旧检查记录失效；只有针对当前版本的检查满足条件，才能继续编译。版本用于绑定结论，不是每一版都代表一个全新的用户问题。\n\n### 节点局部变量不等于状态更新\ndecide 函数内部算出工具名称，不会自动让后面的节点看到。应按 State 的更新约定返回 selected_action 等字段，由图应用更新；execute_tool 再读取新的 State。没有返回更新，后续可能读到空值或上次动作。\n\n### Agent 与工作流的真实区别\n项目借鉴 ReAct 的“选择动作—观察结果—继续决策”循环。模型在程序允许的工具集合中作选择；程序保持权限、版本和业务不变量。固定工作流也能追问、调用模型和处理异常，不能用“能追问”证明它一定是 Agent。比较点是具体路径有多少由模型结合当前反馈决定。\n\n### 防止循环不推进\n已讨论机制包括近期同一动作连续三次、且草稿与输入版本没有变化时终止本次运行，以及步数、实际模型请求数、运行时间等预算。日志条数增加不算业务进展。仅防同动作重复还不够，两个工具交替循环需要全局预算兜底。",
+      "tags": [
+        "LangGraph",
+        "ReAct",
+        "状态管理"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-04",
+      "category": "project1",
+      "section": "overview",
+      "title": "04. Tool Calling：从模型响应到 Python 函数",
+      "question": "工具声明、参数校验、状态守卫和执行反馈如何串起来？",
+      "answer": "### 一次调用的完整过程\n1. 程序读取 State，计算 allowed_actions。\n2. 从工具注册表取出允许工具的名称、说明、JSON Schema，随 messages 发给 Qwen。\n3. Qwen 返回 tool_calls，包含调用 id、函数名和 JSON 字符串参数。\n4. 程序解析响应，检查调用数量、工具名、参数结构与类型。\n5. 执行端根据最新 State 再算允许动作，检查该动作现在能否执行。\n6. execute_tool 查注册表或分发逻辑，真正运行 Python 函数。\n7. 函数从受控状态读取业务数据，返回观察结果与状态更新。\n8. 后续请求把执行反馈与对应 tool_call_id 配对发给模型。\n\n### 已讨论的八个工具\n| 工具 | 职责 |\n| --- | --- |\n| extract_facts | 从用户原文抽取问题事实 |\n| update_draft | 根据新输入产生更新，程序合并草稿 |\n| validate_draft | 检查结构、缺失项及业务要求 |\n| check_feasibility | 在支持的子场景做确定性可行性预检查 |\n| compile_qubo | 调用既有确定性建模与编译能力 |\n| ask_user | 组织或提交待用户补充的问题 |\n| finish | 在满足结束条件后返回阶段结果 |\n| report_unsupported | 对不支持的需求给出明确结果 |\n\n### 为什么很多参数是空对象\n部分工具使用严格的 NoArguments 模型，只接受 `{}`，额外字段会被拒绝。草稿、版本、会话信息来自 State，模型无需把整份草稿重新作为参数生成一次。ask_user 的参数模型则包含问题列表，并限制数量，例如最多两条。\n\n### Pydantic 是谁，校验什么\nPydantic 是 Python 的数据验证库。开发者定义字段、类型、必填项和约束，程序在收到模型参数或接口参数时调用它。它能拦截“应该是列表却是字符串”“不应出现的字段”等问题；它不能因为成本是一个合法数字，就判断这个数字确实来自用户。\n\n### 三类检查不能混为一谈\n- 参数校验：这次调用的数据形式符合工具合同吗？\n- 状态守卫：当前版本与流程条件允许执行这个动作吗？\n- 业务校验：草稿和求解结果有没有满足领域条件、证据条件？\n\n给模型 JSON Schema 并不等于输出永远合规。模型可能输出多次调用、额外参数、旧动作或无效 JSON；即使服务端使用约束生成，也不能取代业务权限判断。再次检查不是验证“B 等于 B”，而是把不可信建议变成受控执行。\n\n### 新工具怎样接入\n补充工具声明与参数模型、注册执行函数、定义允许条件与结果结构，再检查执行分发和错误处理。若只是复用现有工具循环，通常无需新增图节点和边。登录用户等可信身份由后端注入，不能让模型自由填 user_id 后仅靠类型检查授权。\n\n### 调用 id 的用途\ntool_call_id 用于把一条工具结果对应到具体调用，特别是同名工具被反复使用时。它不代表草稿版本、求解任务或业务幂等键，也不负责证明动作发生的时间先后。",
+      "tags": [
+        "Tool Calling",
+        "Pydantic",
+        "执行保护"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-05",
+      "category": "project1",
+      "section": "overview",
+      "title": "05. 上下文与分阶段 Prompt 设计",
+      "question": "每次究竟向 Qwen 发了什么？固定模板与实际输入有什么区别？",
+      "answer": "### 模板、实际输入、完整请求\nPrompt 常被宽泛地用来指模型收到的全部文本。为了排错，项目中应区分：固定模板规定角色与规则；动态输入提供本次业务数据；完整请求还包括 messages、tools、tool_choice 等协议字段。抽取输入里意外混入“成本 1”，与固定模板要求“缺失成本默认填 1”，是两种不同故障。\n\n### 1. 下一步决策调用\n在已讨论的 adapters/agent_model.py 的 decide 中，由程序从 State 和会话对象构建 payload，主要包括：\n- 当前问题类型、完整草稿，以及草稿、校验、编译、可行性检查的版本。\n- 是否有尚未处理的用户输入，缺失字段与建议问题。\n- 最近四条**用户消息**，而不是笼统说最近四轮所有消息。\n- 最近一次观察、近期六个动作，以及可行性检查的状态、方法、摘要和原因码。\n- 当前允许工具的声明；原生调用反馈以 assistant/tool 消息配对加入。\n\n系统指令约束每轮选择一个工具、不在工具参数里擅自生成成本或数学模型、先处理新输入再检查、缺失或证明不可行时追问、避免重复。请求使用 tool_choice=required、parallel_tool_calls=False 等约定。所谓“模型读取状态”，实际上是读取程序序列化后发过去的内容。\n\n### 2. 事实抽取调用\nextract_facts 内部还可能发起一次模型请求。这次的任务是抽取结构化事实，固定指令包括支持的问题类型、输出结构、缺失时澄清、不生成 IR/QUBO、数值必须有用户依据、人数不得当作成本等。动态输入包含用户原文与结构 schema。\n\n已讨论路径把用户消息拼接为抽取来源；初始结果出现 JSON 或 schema 错误时，允许有限次修复，例如追加错误输出、报错、原文和 schema 后再调用一次。修复只是重新请求模型，不代表修复结果免检。\n\n### 3. 多轮草稿更新调用\n澄清更新模板要求基于现有草稿做增量更新。动态输入包括问题 schema、当前已确认草稿、对话片段、上一轮缺失项、追问与校验反馈。已讨论共享 clarification 路径保留首条消息和近期四条总消息，其截取口径与控制器不同。\n\n模型可返回 draft_instance、replace_fields、remove_fields、missing_fields、questions、evidence 等结构；**程序负责合并、核验并写回**，不能说模型直接操作数据库或任意修改 State。\n\n### 4. 结果组织调用\n输入是原始问题、结构化解、程序生成的确定性答案。指令要求保留实体、数值、单位、可行性与最优性结论，不重新求解，输出简洁自然语言。已有校验与确定性答案回退并不等于完整语义证明；仍需避免把 best found 润色为全局最优。\n\n### 为什么分阶段\n选择工具、抽取事实、更新草稿、解释结果的目标与输出格式不同。一个决策循环中可能触发多次模型请求，因此模型调用数必须在传输层统计，不能只数 decide 节点运行了几次。\n\n### 排错时记录什么\n记录调用阶段、输入摘要、实际 messages/tools、原始响应、解析结果、耗时、token usage 与版本关联。生产日志应做敏感信息处理。只查看数据库里的聊天记录，无法完整还原每次内部模型调用。",
+      "tags": [
+        "Prompt",
+        "上下文工程",
+        "模型适配"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-06",
+      "category": "project1",
+      "section": "overview",
+      "title": "06. 草稿、版本与不同 ID 的关系",
+      "question": "session_id、thread_id、problem_id、job_id 为什么不能混用？",
+      "answer": "### 草稿不是一个新问题\n草稿是当前会话里已经理解和确认的业务实例，例如人员、任务、成本和限制。用户将甲的成本从 3 改成 5，是同一个需求的草稿从版本 1 变成版本 2。当前草稿保存最新有效事实，历史快照或日志才用于追溯之前的版本。\n\n### ID 对照表\n| 标识 | 标识什么 | 典型用途 |\n| --- | --- | --- |\n| session_id | 业务会话 | 找到这次交互所属的会话 |\n| thread_id | LangGraph 执行线程 | 在 checkpointer 中组织执行历史 |\n| checkpoint_id | 一次保存的图快照 | 区分同一 thread 下多个执行时点 |\n| draft_revision | 草稿版本号 | 使校验、编译结论绑定正确版本 |\n| problem_id | 已保存的优化问题 / 编译产物 | 求解任务引用明确的建模对象 |\n| job_id | 一次求解任务 | 跟踪求解器、参数、执行状态与结果 |\n| tool_call_id | 一次模型工具调用 | 配对协议中的调用和返回 |\n| Idempotency-Key | 一次业务提交意图 | 网络重试复用同一次创建结果 |\n\n已讨论实现使用 session_id 的值作为 thread_id。因此无需描述成先查 session_id 再寻找另一个随机 thread_id 的复杂链路。概念不同不意味着每次都生成两个不同的字符串。\n\n### 什么是数据库主键\n主键是表里用于唯一标识一行的字段或字段组合。例如 Job 表的 id 可区分两次求解。外键表达关联，例如 Job.problem_id 指向它求解的问题。主键与 API key 无关，API key 通常是调用凭据。幂等键可以通过唯一约束保护，也不必成为这张表的主键。\n\n### 为什么不能覆盖旧编译问题\n假设 J2 是依据 P2 的 QUBO 求得的结果。若把 P2 的内容覆盖成修改后的新模型，查看 J2 时就会看到新问题与旧答案错误配对。正确原则是保留结果与其实际输入的关联，新草稿版本生成相应的新问题记录。\n\n### 已讨论的具体机制\n建模产物使用基于 session_id 与 draft_revision 的稳定标识，例如哈希后截取，用于同一版本重复持久化时 upsert，减少重复记录。它不是对任意数据库操作的全局幂等，也不意味着重复进入编译一定不会重新计算。\n\n### 并发修改还有什么要考虑\n若两个请求都基于旧版本提交修改，仅仅“按 ID 更新”可能导致后写覆盖先写。应把预期版本作为更新条件，匹配才写入，冲突时重新读取或提示用户。这个原则应与当前仓储具体实现核对，不能仅凭 State 有版本字段就宣称数据库并发控制已经完整。",
+      "tags": [
+        "草稿",
+        "版本",
+        "数据库"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-07",
+      "category": "project1",
+      "section": "overview",
+      "title": "07. Checkpoint、PostgreSQL 与暂停恢复",
+      "question": "LangGraph 如何把执行状态持久化？interrupt 恢复为什么可能重复执行？",
+      "answer": "### 与聊天记录的区别\n聊天记录保存说过什么；草稿保存当前有效业务事实；checkpoint 保存图在某个执行边界的状态与执行元信息。恢复需要知道数据和后续执行位置，不能只让模型猜“昨天聊到哪”。\n\n### 保存链路\n图配置 PostgreSQL checkpointer，例如 AsyncPostgresSaver。调用时提供 configurable.thread_id。图运行至需要保存的执行边界时，框架通过 saver 把状态、通道版本、待执行信息等序列化保存到 PostgreSQL 的 checkpoint 相关表中。\n\n这里保存的不是 Python 进程的整个内存或函数栈，也不是大模型权重和 KV cache。保存频率与持久化保证取决于框架的执行边界与配置，不应说程序每执行一行就自动写数据库。\n\n### 用户补充后的恢复链路\n```text\n会话恢复请求 + 新用户输入\n  → 后端取得 session_id\n  → 用相同值作为 thread_id 配置\n  → checkpointer 找到该线程的持久化执行状态\n  → graph 通过 Command(resume=...) 提交补充内容\n  → 等待节点恢复，更新输入与业务状态\n  → 再构建模型请求，继续决策和工具执行\n```\n具体 resume 数据结构服从节点约定。数据库中的快照不直接“进入 Qwen 的记忆”，而是由程序选择内容重新发送给模型。\n\n### interrupt 最容易被问到的坑\n恢复时，包含 interrupt 的节点通常会从节点开头重新执行，而不是恢复某条 Python 指令后面的机器现场。interrupt 之前的日志、读操作或写操作可能再次发生。\n\n```python\ndef wait_node(state):\n    log_waiting()  # 恢复时可能再次运行\n    answer = interrupt({\"questions\": state[\"questions\"]})\n    return {\"new_input\": answer}\n```\n若在 interrupt 之前无保护地创建新求解任务，恢复可能重复创建。读取草稿通常是可重复的，创建记录或投递外部任务具有副作用，需要调整执行边界或做幂等保护。\n\n### 草稿更新与创建求解任务不是一回事\n用户补充成本时，恢复的是建模会话，通常还没有创建新的求解 Job。只有问题编译完成、选定求解器并发起求解，才进入任务创建链路。不能为了“让补充成本有地方存”就把创建求解 Job 放在等待节点前。\n\n### 数据库存在不等于完整恢复\n需验证同一个 thread_id、checkpointer 确实启用、状态已落库、恢复路由使用正确命令，以及重复执行不会产生错误副作用。历史验证包含跨进程恢复；它不等于所有崩溃时点与外部队列一致性均已证明。",
+      "tags": [
+        "Checkpoint",
+        "PostgreSQL",
+        "interrupt"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-08",
+      "category": "project1",
+      "section": "overview",
+      "title": "08. FastAPI、Redis、Celery 与异步任务",
+      "question": "请求、队列、worker 和数据库分别负责什么？浏览器关闭会怎样？",
+      "answer": "### API 并不等于模型 API key\nAPI 是程序之间约定的调用接口。FastAPI 是构建 Python HTTP 服务的框架；模型 API 是接口的一种，API key 是访问某些接口时使用的凭据。本项目既有前端调用的业务 API，也有 Python 后端调用的模型推理 API。\n\n### 求解任务生命周期\n1. 前端提交 problem_id、求解器和参数，可附带 Idempotency-Key。\n2. FastAPI 路由解析和检查请求，应用服务创建 Job。\n3. PostgreSQL 持久化任务身份、输入关联和状态。\n4. 应用服务把任务标识交给 Celery，经 Redis broker 投递。\n5. Celery worker 在独立进程取任务，读取对应 Problem 和求解配置。\n6. worker 更新执行状态，调用求解器，进行结果处理并保存。\n7. 前端查询状态，或接收事件通知，再查询已保存的结果。\n\n### 三个组件不要说反\n| 组件 | 主要职责 | 不应误说为 |\n| --- | --- | --- |\n| FastAPI / 应用服务 | 接收提交、创建任务、发起投递、提供查询 | 仅仅把请求“传给另一个后端” |\n| Redis broker | 暂存待消费任务消息、支持队列投递 | 本项目最终结果的唯一存储 |\n| Celery worker | 消费消息，在后台运行求解任务 | 负责用户最初提交任务的唯一入口 |\n| PostgreSQL | 保存问题、任务、状态和结果等业务事实 | 只保存聊天记录 |\n\nRedis 在已讨论实现中还用于运行锁或事件通知，这些用途与 broker 队列概念要区分。Pub/Sub 通知不是持久化结果本身，断线后应从数据库查询真实状态。\n\n### 为什么不在 HTTP 请求中一直等求解\n长时间计算会增加请求超时与服务资源占用。异步任务接口可以尽快返回 job_id，让 worker 独立计算，前端之后查询。FastAPI 函数写成 async 只是有利于异步 I/O，不会自动把 CPU 密集求解移到独立进程；后台 worker 才提供这里的计算隔离。\n\n### 任务创建成功不代表求解成功\nCREATED / 排队表示系统接受了任务；RUNNING 表示 worker 已开始；完成或失败需要看实际状态与结果。具体枚举名称以代码为准。接口返回编号，不代表已经找到可行解或最优解。\n\n### 前端关掉以后\n已进入后台执行的任务通常继续运行。前端不再等待响应或 WebSocket 断开，并不取消 worker 的计算。用户重新打开页面，使用 job_id 查询数据库中的状态与结果即可。若要取消，需要专门定义取消协议与 worker 的协作行为。\n\n### 可靠性边界\n数据库成功写入而队列投递失败，会出现已有任务却未执行的间隙；worker 取到重复消息，也不能仅靠“队列”二字断言恰好执行一次。当前幂等、锁与完成状态检查降低重复风险；事务性 outbox、对账补投等属于可进一步完善的方案，不写成已完成。",
+      "tags": [
+        "FastAPI",
+        "Redis",
+        "Celery",
+        "任务队列"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-09",
+      "category": "project1",
+      "section": "overview",
+      "title": "09. 幂等键、数据库唯一约束与重试",
+      "question": "为什么不能用 problem_id 去重所有求解？唯一约束如何解决并发？",
+      "answer": "### 核心定义\n幂等意味着同一次业务操作因为网络等原因被重复提交时，不重复产生新的业务副作用。本项目最典型的是创建求解任务：第一次请求已成功写入，但客户端没收到响应，重试应返回已有 Job。\n\n### 业务意图与输入内容不同\n同一个 problem_id 可以选择不同求解器，也可以用相同参数主动再求解一次。因此不能把 problem_id 当成“一个问题只允许一个 Job”的去重键。\n- 同一次提交的网络重试：复用同一个 Idempotency-Key。\n- 用户主动发起新一次求解：生成新键，即使 problem_id 和参数完全相同。\n\n### 已讨论实现的路径\n在 jobs 路由读取 Idempotency-Key；应用服务生成候选 Job；仓储利用 PostgreSQL 唯一约束和冲突插入处理。\n\n```text\n收到 key\n  → INSERT Job ... ON CONFLICT DO NOTHING\n  → 插入成功：返回 created=True，记录事件并投递\n  → 发生唯一键冲突：查询已有 Job，返回 created=False\n  → 重复请求返回原 job_id，不重复走新任务投递分支\n```\n\n### 为什么先查询再插入不够\n两个并发请求可能同时查到“没有”，随后各插入一行。数据库唯一约束才是竞争下的最后保证。应用层判断仍有价值，但不能替代数据库的原子冲突处理。\n\n### 当前要如实说明的限制\n- 未提供幂等键时，服务会生成含随机值的默认键；两次独立请求不会自动变成同一次提交。\n- 已讨论实现尚不能宣称完整检查“相同键但不同请求体”的冲突，也不能凭空宣称具备租户范围隔离。更完整设计可保存请求摘要并拒绝冲突复用。\n- 唯一约束保护数据库记录，不自动让数据库提交与 Redis 投递成为一个事务。\n\n### 项目其他去重与恢复机制\n同一草稿版本的编译产物有稳定标识及 upsert，worker 侧有锁与已完成状态判断。它们分别保护不同层面，不能统称为到处用了同一个 Idempotency-Key，也不能由此声称 exactly-once。\n\n### 错误分类与重试责任\n缺失信息应追问；不支持的问题应解释；证明不可行应说明冲突；数据库连接异常应由程序按策略重试或返回可恢复的基础设施错误。模型不能把数据库故障猜成用户没填成本，也不能通过一句“等待重连”实际修复连接。",
+      "tags": [
+        "幂等",
+        "唯一约束",
+        "异常恢复"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-10",
+      "category": "project1",
+      "section": "overview",
+      "title": "10. 幻觉排查与原文证据核验",
+      "question": "如何发现人数被当成成本？当前防护能拦住什么、漏掉什么？",
+      "answer": "### 真实问题\n用户只说“每项任务恰好 1 人，每人最多 1 项”，模型却给任务补出成本 1。这个 1 类型正确、也出现在原文中，因此普通 schema 校验和单纯的数值存在性检查都会放过。求解器可能忠实地求解错误模型，最终仍然没有解决用户的问题。\n\n### 排查链路\n从最终错误结果向前对照：解码结果 → 求解输入 → QUBO / 结构化实例 → 当前草稿 → 首次抽取草稿 → 模型原始响应与实际请求。首次错误出现在抽取完成后的草稿时，继续区分是模型已经输出错，还是解析、合并或默认值逻辑引入错误。不能只因为求解器是固定程序，就预先排除所有程序错误。\n\n### 强化检查的具体流程\n已讨论的 adapters/source_guards.py 中，assignment_scores_sourced 针对 assignment / generalized_assignment 的成本来源做保护：\n1. 收集人员、任务等标识符，避免 T1、人员编号中的 1 被当作成本依据。\n2. 在原文副本中，用规则匹配并移除特定人员数量、任务数量约束片段。例如“每项任务恰好 1 人”“每人最多 1 项”。原始用户消息不被改写。\n3. 从剩余文本提取数值，处理支持的数字形式。这里使用规则与数字解析，不是 jieba 向量匹配。\n4. 对草稿每条成本逐个寻找数值依据；匹配成功后，从候选列表中消耗该次数字出现。\n5. 找不到足够依据则不放行相应成本，进入需要补充或重新确认的路径；同时保留其他独立的完整性检查。\n\n### 为什么消耗次数重要\n原文仅有一个可用的“成本 5”，模型却为两条成本都填 5。若检查只有“5 是否出现”，两条都能通过；按出现次数消耗后，第二条缺少依据。同一句宽泛引文不能无限替多条成本背书。\n\n### 示例\n| 用户原文 / 抽取结果 | 预期 |\n| --- | --- |\n| 只有“每项任务恰好 1 人，每人最多 1 项”；成本填 1 | 拦截，要求补充成本 |\n| 原文明确“甲 T1 成本 5，乙 T1 成本 4”；成本为 5、4 | 放行来源检查 |\n| 原文只提供一个成本 5；两条成本都为 5 | 无足够数字出现次数，拦截 |\n| 原文明确成本就是 1 | 不能因为数字为 1 就一律拒绝 |\n\n### 它不是完整语义验证\n规则并不能可靠理解所有中文表达。例如原文两条成本分别 5、4，模型把人员对应关系交换，数字多重集合仍然匹配，可能漏过。反之“甲和乙的成本都是 3”只出现一次 3，却合法地支持两条成本，简单消耗规则可能误伤。还可能遇到单位换算、表格表达、否定和旧值撤销等问题。\n\n### 不要混淆三个检查\n原文引文真实性检查、强化后的 assignment 成本来源检查、多轮合并后的一般数值来源检查，并不完全是同一算法。已讨论的 merged 数值检查更接近在用户原文中检查数字存在，不应声称它自动拥有实体绑定和逐项消耗能力。历史所有原文也包含被用户撤销的旧值，因此“曾出现”不等于“当前有效”。\n\n### 怎么证明修复有用\n至少覆盖错误输入被拦截、正确输入不被误伤、多轮更新、共享引文、标识符数字、重复成本等回归例。单个例子从错误结果变成追问，只证明这次缺陷有改善。面试中应主动说明尚未解决完整语义对齐，不把规则保护包装成普适事实验证。",
+      "tags": [
+        "幻觉排障",
+        "原文证据",
+        "回归验证"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-11",
+      "category": "project1",
+      "section": "overview",
+      "title": "11. 可行性预检查、Optimization IR 与 QUBO",
+      "question": "检查可行性与编译 QUBO 有什么区别？惩罚项是否保证求解器输出合法？",
+      "answer": "### 从业务实例到统一表示\n自然语言先转为结构化业务实例，字段描述任务、人员、成本、容量等。确定性程序再生成 Optimization IR：用中间表示描述变量、目标与约束，便于将业务语义同后续编译分开。之后编译器通过既定变换，将支持的目标与约束转换为二进制二次目标 QUBO。\n\n**LLM 负责抽取与工具选择，实际公式和 QUBO 系数由程序生成。** IR 本身不是另一个大模型，也不是随意把 JSON 改一个名字；它提供明确的建模语义与编译入口。具体 slack、辅助变量和约束变换取决于所支持的问题及编译器路径。\n\n### check_feasibility 是一个工具\n工具内部执行确定性算法，而非让模型凭经验说“有解”。已讨论的强保证主要覆盖 assignment 的一个子场景：每项任务一人、每人最多一项，并考虑允许 / 禁止分配边。用二分图匹配寻找覆盖所有任务的匹配；失败时可提供冲突子集等说明。\n\n| 状态 | 可以表达的结论 |\n| --- | --- |\n| proven_feasible | 在该检查支持的约束范围内找到可行证据 |\n| proven_infeasible | 在该检查支持的范围内证明冲突 |\n| unknown | 未覆盖或预算限制，不能据此判定有解或无解 |\n\n其他已支持建模类型并不因此都有完整预检查。不能把 unknown 当作证明可行；也不能假设所有无解问题都容易排查。模型可以帮助理解冲突和组织追问，但模型建议与算法证明必须区分。\n\n### 状态守卫与数学可行性不同\n“草稿版本 2 没校验，不允许编译”是执行权限问题；“三项任务必须由两个人各做最多一项”是业务可行性问题。check_feasibility 本身也必须经过工具调用与状态守卫，工具内部再做领域算法。\n\n### 惩罚项的直观例子\n恰好选甲乙一人，成本分别为 3、5，二进制变量为 x甲、x乙：\n```text\nE = 3*x甲 + 5*x乙 + A*(x甲 + x乙 - 1)^2\n```\n当 A=2，谁都不选的能量为 2，合法选甲为 3，非法解反而更低；当 A=4，这个小例子中选甲为最优。惩罚的作用是抬高违反约束的代价，不是从搜索空间物理删除非法解。\n\n已讨论编译路径可根据目标系数绝对值总和及裕量构造保守惩罚强度；本例取 A=9 时，四种选择能量分别为 9、3、5、17。这是解释机制的示例，不应泛化为任意编译器、任意约束都用同一个公式。\n\n### 三种正确性必须分开\n1. 用户问题是否被正确抽取和建模。\n2. IR / QUBO 变换是否保留了目标与约束语义。\n3. 求解器是否找到了合格解，是否有最优性证据。\n\n确定性程序也可能有实现错误；惩罚设置合理也不代表启发式求解一定找到最优解。必须复核原业务约束，区分超时、未找到可行解、找到可行解但未证明最优、证明不可行等情况。可行性复核不能证明全局最优，最后的语言输出必须遵守证据等级。",
+      "tags": [
+        "Optimization IR",
+        "QUBO",
+        "可行性"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-12",
+      "category": "project1",
+      "section": "overview",
+      "title": "12. Qwen3-32B-AWQ 与 vLLM 本地部署",
+      "question": "本地推理为什么还通过 HTTP？显存消耗由什么组成？",
+      "answer": "### 名称分别代表什么\n- Qwen3：模型系列名称。\n- 32B：参数规模约 320 亿，不是模型文件大小 32GB。\n- AWQ：Activation-aware Weight Quantization，基于激活信息考虑权重重要性的量化方法。本项目使用已量化的权重，不代表自己训练模型或实现了量化算法。\n- 4 位权重：每个权重用较低位宽表示，降低权重存储与带宽开销。实际文件和显存还有分组尺度等元数据，并非精确等于参数数乘半字节。\n- vLLM：模型推理与服务引擎，加载模型并提供兼容常用聊天接口格式的 HTTP 服务。\n\n### 本地推理链路\n```text\n模型文件在磁盘\n  → 启动 vLLM，加载模型权重至 GPU\n  → Python 业务后端构造 messages / tools\n  → HTTP 请求本机或内网模型服务\n  → GPU 推理，返回文本或工具调用\n```\n模型通常常驻服务内存，不会每次请求重新从磁盘完整加载。权重不保存到业务 PostgreSQL；业务数据库主要保存业务状态、记录和结果。\n\n### 为什么同一台机器还走 HTTP\nHTTP 可以使用本机回环地址，数据依然在本机或内网处理。将推理服务与业务进程分开，便于集中管理 GPU、并发请求、模型升级和服务重启，也允许多个应用共享模型。直接在同一 Python 进程加载模型同样可行，只是部署边界、资源管理和耦合方式不同。\n\n### 显存不只是模型权重\n总显存还包括 KV cache、推理中间张量、运行时工作区和框架开销。KV cache 保存注意力计算相关的键和值，随上下文长度、并发等增长；它与 LangGraph checkpoint 完全不同。\n\nAgent harness 的 Python 状态和编排本身通常使用 CPU 内存，不能笼统说它额外占用大量 GPU 显存；只有其模型、GPU 工具等计算才会使用对应显存。320 亿参数的 4 位权重理论量级约为 16GB，不能据此认定 16GB 显存足够运行完整服务，也不能把“只能装 12GB 模型”作为普适经验公式。\n\n### 项目部署信息怎样讲\n本对话历史记录讨论过 RTX 5090 服务器、单卡运行 Qwen3-32B-AWQ、上下文长度和并发限制等设置。具体当前 GPU 使用情况、vLLM 版本、max_model_len、max_num_seqs、gpu_memory_utilization 应以部署配置和启动日志为准；本次未连通远端，不把历史配置冒充最新配置。\n\n### 参数规模与量化位宽怎么选\n更高位宽通常减小量化误差，但增加资源消耗；更大参数规模也增加推理成本。对 Agent 项目应在固定硬件与延迟预算下，测工具选择、事实抽取、参数合规和任务完成率，而不是只凭“位数越高越好”或“模型越大越好”作判断。",
+      "tags": [
+        "Qwen",
+        "vLLM",
+        "AWQ",
+        "部署"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-13",
+      "category": "project1",
+      "section": "overview",
+      "title": "13. 评估、性能与可核实的证据",
+      "question": "怎么证明系统可用，怎么证明 Agent 比固定流程更好？",
+      "answer": "### 可用性与优越性是两种实验\n回归测试、真实模型烟测、数据库恢复测试证明功能在指定用例下成立。要证明 Agent 决策比固定工作流更好，必须设置公平对照：使用相同模型、工具、数据与输出检查，主要改变决策组织方式。\n\n### 测试集不应只放缺信息问题\n固定流程也可以检测缺失并调用模型追问。测试应覆盖完整简单输入、缺失信息、多轮修改、约束冲突、不支持类型、工具异常与重复提交。按场景分组报告，不只展示 Agent 擅长的样本。\n\n### 指标建议\n| 维度 | 需要记录什么 |\n| --- | --- |\n| 业务完成 | 正确形成实例并完成任务的比例；错误结束与错误追问 |\n| 事实可靠性 | 错填、无依据数值、实体错配、误拦截 |\n| 成本 | 实际模型调用数、输入输出 tokens |\n| 延迟 | 端到端系统时间、模型等待、工具、队列、求解时间 |\n| 恢复 | 中断后状态一致性、重复副作用、任务投递失败 |\n| 稳定性 | 多次运行结果与延迟分布，例如中位数和 P95 |\n\n### 耗时如何拆解\n模型请求计时通常包含排队、传输和生成，不等于纯 GPU 计算。工具内部也可能请求模型，因此“所有工具耗时 + 所有模型耗时”会重复计算。可采用分层 span：父任务记录总时间，子 span 记录归属；队列等待从投递到 worker 开始单独计算，求解和后处理分开。\n\n### 历史验证记录，非当前完整基准\n以下数字来自本对话历史记录，尚未在此次远端最新版本上重跑；样本很少，不能代表生产性能或证明相对优势。\n\n| 历史验证 | 记录 | 能支持的结论 |\n| --- | --- | --- |\n| 可行性改造阶段 | 39 项自动化测试；511 种非空 3×3 匹配关系穷举核对 | 指定实现与小规模组合检查 |\n| PostgreSQL 恢复 | 跨进程暂停、用户补充后重新检查与编译 | 指定恢复路径可执行 |\n| Tool Calling 改造阶段 | 42 项自动化测试、4 个真实模型烟测 | 当时版本的功能回归 |\n| 完整 assignment 烟测 | 6 次调用，约 12.23 秒 | 单次完整路径的观测 |\n| 追问补充烟测 | 共 9 次调用，约 19.94 秒 | 单个多轮场景的观测 |\n| 不支持输入烟测 | 3 次调用，约 2.82 秒 | 单个退出场景的观测 |\n| 不可行输入烟测 | 5 次调用，约 12.02 秒 | 单个冲突处理场景的观测 |\n\n39 与 42 属于不同阶段，不相加成总测试数；511 不是 511 类问题。上述内容可用于内部复习，不要求挤入简历。若新 README 已有更新实验，应核对原始记录后替换这一历史表。\n\n### 待实施：单工具确定性直通\n当前状态只有一个合法工具，且参数已经唯一确定时，可跳过用于“选择工具”的模型请求，直接构造内部动作，再经过同一执行守卫和反馈记录。工具内部若要理解用户输入，依然调用模型。这项优化在本资料中是设计方案，尚不能写具体收益。\n\n### 优化验收\n同一批用例对比前后任务正确率、实际调用数、tokens、总时延与异常处理；验证 ask_user 等仍需生成参数的场景不被错误直通。若复杂问题收益更大、简单问题反而更慢，分别报告并考虑受控混合路由，不为了展示 Agent 而让每一步都调用模型。",
+      "tags": [
+        "评估",
+        "性能",
+        "消融实验"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-ov-14",
+      "category": "project1",
+      "section": "overview",
+      "title": "14. 源码学习路线、项目局限与面试使用方法",
+      "question": "如何从读不懂代码进步到能独立解释和排错？",
+      "answer": "### 先沿三条真实调用链阅读\n1. **模型决策链**：adapters/agent_model.py 的 decide → payload 与 messages → QwenTransport → tool_calls 解析 → selected_action 状态更新。\n2. **证据与业务链**：extract_facts / update_draft → 原始模型输出 → 结构化解析与合并 → source_guards.py 的 assignment_scores_sourced → 拒绝或写回草稿。\n3. **后台任务链**：web/routes/jobs.py → job_service → 仓储唯一约束 → Celery 投递 → worker 读取 Problem → 结果持久化。\n\n共享代码可关注 llm_opt 的 qwen3_extractor.py、qwen3_answer_renderer.py，以及 backend 的 clarification.py。这里给出阅读入口，不假定每个函数和文件在用户最新改动后仍保持完全相同；实际阅读时先搜索符号并确认调用者。\n\n### 每读一个函数都回答六件事\n- 谁调用它？输入从哪里来？\n- 哪些参数由模型产生，哪些由后端可信上下文提供？\n- 它是纯读取、计算，还是有数据库 / 队列副作用？\n- 返回值由谁消费？哪些字段真正写入 State？\n- 出错时返回什么？谁负责重试、追问或退出？\n- 哪个测试或真实记录能证明这条路径？\n\n### 典型边界不要过度宣传\n| 能力 | 目前应承认的边界 |\n| --- | --- |\n| 原文来源保护 | 规则覆盖有限，不能保证实体与数值语义完全对齐 |\n| 可行性预检查 | 强保证集中在受支持的 assignment 子场景 |\n| Agent 自主性 | 工具、版本与业务条件仍由程序约束 |\n| 记忆 | 有会话内状态与持久化，未确认跨会话长期偏好 |\n| 幂等 | 创建 Job 的唯一键不等于跨数据库与队列的 exactly-once |\n| 结果解释 | 有回退和约束，但不是对任意自然语言语义的完备证明 |\n| 实验 | 历史烟测和回归不能代替公平对照与稳定性统计 |\n\n### AI 辅助开发怎样如实描述\n可以使用 AI 理解代码和生成修改，但自己必须检查关键输入、判断分支、写入位置和失败路径，再用正反例验证。不能只说“AI 告诉我修改好了，所以我认为没问题”，也不必假装独立手写了所有实现。\n\n### 十八题的使用方式\n“面试准备”中已按本轮讨论整理十八个主题，包含主问题、可直接讲的回答、追问、当时回答中的纠正和复习要求。它们都先标记为待复习，因为“听懂”与“脱离提示独立讲清楚”不同。\n\n建议先做到：不看答案讲 90 秒项目；画出一次 tool call；解释一次 interrupt 恢复；复盘成本幻觉；说清一次幂等任务创建。再对照源码做一次小改动、验证两类输入，最后做限时追问。完成十八题的一轮讨论是阶段终点，不是继续无限追加问题，也不是自动获得面试通过保证。",
+      "tags": [
+        "源码阅读",
+        "项目局限",
+        "面试路线"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-02",
+      "category": "project1",
+      "section": "interview",
+      "title": "02. 单 Agent、ReAct 与固定工作流",
+      "question": "你们采用什么 Agent 架构？与固定工作流相比，模型的自主性体现在哪里？",
+      "answer": "### 面试问题\n你们采用什么 Agent 架构？与固定工作流相比，模型的自主性体现在哪里？\n\n### 可以直接讲的回答\n我们采用单 Agent 的工具调用循环，借鉴 ReAct 中根据工具观察结果继续选择动作的方式。程序把当前草稿、缺失信息、近期反馈和允许工具发给模型，模型选择下一步；执行端检查动作合法性后运行工具，再反馈结果。\n\n自主性主要在受控范围内的动作选择，而不是模型可以任意操作数据库或跳过业务规则。固定工作流同样能调用模型和追问，区别在于具体执行路径由预设路由决定，还是由模型结合当前状态作选择。\n\n### 追问与答案\n**LangChain、FastAPI 是 Agent 架构吗？**\n不是同一层概念。ReAct、Plan-and-Execute 是组织决策与执行的模式；LangGraph、LangChain 是相关开发框架；FastAPI 是 Web 接口框架。本项目不是先生成完整计划再逐步执行的 Plan-and-Execute。\n\n**所有步骤都让模型选是否浪费？**\n可能。如果只有一个合法动作且参数确定，可以考虑程序直通。需要生成参数或仍有判断空间时继续由模型决策。\n\n**跳过一次决策，update_draft 就不需要模型了吗？**\n不是。省掉的是选择工具的调用，工具内部理解用户修改仍可能请求模型。合并和写入由程序负责。\n\n### 本轮回答与纠正\n原回答认为“追问无法通过固定流程实现”，这一点已纠正。后来提出单工具直通的方向合理，但这是待实施优化，不能把它说成已取得的性能成果。\n\n### 学习结果与复习要求\n已能说明单 Agent 架构；下一次自测需主动说明模型自主性与程序约束并存，不靠“能追问”判断是否为 Agent。",
+      "tags": [
+        "Agent 架构",
+        "ReAct",
+        "工作流"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-03",
+      "category": "project1",
+      "section": "interview",
+      "title": "03. State、Node、Edge 与状态更新",
+      "question": "LangGraph 的 State、Node、Edge 分别是什么？模型选了 compile_qubo 后如何执行？",
+      "answer": "### 面试问题\nLangGraph 的 State、Node、Edge 分别是什么？模型选了 compile_qubo 后如何执行？\n\n### 可以直接讲的回答\nState 是图共享的运行数据，包括草稿、版本、动作和工具反馈；Node 是读取状态并返回更新的函数；Edge 决定节点间流转。\n\ndecide 根据模型响应解析出 compile_qubo，并返回 selected_action 等状态更新。图应用更新后，execute_tool 读取新状态，重新检查当前动作是否允许，再调用编译工具。工具读取已确认草稿并执行确定性编译，结果回到 State，供下一步使用。\n\n### 追问与答案\n**工具就是图节点吗？**\n不是。当前使用少量通用节点组织循环，多个工具由 execute_tool 分发。增加一个工具通常不需要增加一条专属图边。\n\n**decide 中只赋值一个局部变量，下一节点能读到吗？**\n不能依赖这个。需要按状态约定返回更新；否则后续读到的可能是旧值或缺失值。\n\n**草稿改完还可以沿用上轮校验吗？**\n不可以。校验版本必须与当前草稿版本匹配，更新应使旧校验、可行性和编译结论失效。\n\n### 本轮回答与纠正\n本轮对 State、Node、Edge 的直觉解释基本正确，也能指出“状态没更新，后续节点读不到”。需要补充 State 不仅是进度，以及工具分发前还有当前状态检查。\n\n### 学习结果与复习要求\n基础概念已理解；练习画出 decide 返回值如何影响 execute_tool，指出 selected_action 的写入与读取位置。",
+      "tags": [
+        "LangGraph",
+        "State",
+        "版本"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-04",
+      "category": "project1",
+      "section": "interview",
+      "title": "04. Tool Calling 请求、响应和反馈",
+      "question": "请完整解释一次 Tool Calling：请求发什么，模型返回什么，谁执行，结果怎么回来？",
+      "answer": "### 面试问题\n请完整解释一次 Tool Calling：请求发什么，模型返回什么，谁执行，结果怎么回来？\n\n### 可以直接讲的回答\n程序构建 messages，并把当前允许工具的名称、说明和参数 schema 放入 tools。Qwen 返回 tool_calls，其中包含调用 id、函数名和 JSON 字符串形式的 arguments。\n\n后端解析并校验响应，再由 execute_tool 根据当前状态运行对应 Python 函数。模型不会自己执行函数。程序记录工具结果与状态更新，下一轮通过与 tool_call_id 对应的 tool 消息返回观察结果，模型据此继续决策。\n\n### 追问与答案\n**为什么不只返回工具名称？**\n结构化协议还表达参数和调用标识，便于可靠解析与结果配对。同名工具可调用多次，工具名不足以关联某次返回。\n\n**tool_call_id 是记录次数或时间的吗？**\n它标识一次具体调用，用于协议配对；不是草稿版本、job_id 或幂等键，也不能只靠它推断业务时间顺序。\n\n**有 schema 为什么还校验？**\nschema 是声明，不是全部正确性的证明。还需检查额外字段、调用数量、JSON 解析、允许动作，以及执行时的最新状态。类型正确也不表示数值有依据。\n\n**必须强调“原生”吗？**\n面试和简历可以直接说 Tool Calling；被问协议时说明使用模型接口的结构化 tool_calls，而不是只从自由文本中猜工具名。\n\n### 本轮回答与纠正\n已能说出“发送状态与工具 schema、模型选择、程序执行”。对调用 ID 的解释从“分辨次数和时机”修正为“配对一次调用与结果”。\n\n### 学习结果与复习要求\n需能手画一条 assistant tool_calls 与对应 role=tool 消息，并区分 tool_call_id、job_id 和 thread_id。",
+      "tags": [
+        "Tool Calling",
+        "协议",
+        "Pydantic"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-05",
+      "category": "project1",
+      "section": "interview",
+      "title": "05. 工具为什么读取 State，错误由谁处理",
+      "question": "为什么 compile_qubo 的参数可以是空对象？工具失败后如何决定重试、追问或结束？",
+      "answer": "### 面试问题\n为什么 compile_qubo 的参数可以是空对象？工具失败后如何决定重试、追问或结束？\n\n### 可以直接讲的回答\n编译所需的确认草稿与版本已经在 State 中，工具直接读取受控状态，模型只选择动作，避免把整份业务数据重新生成一遍。参数校验、状态守卫通过后，工具执行确定性建模，并返回结构化结果或错误。\n\n失败要按真实原因分类。业务信息缺失需要补充；被支持的可行性检查证明冲突，需要解释并等待修改；数据库连接故障属于基础设施异常，应由程序的超时与重试策略处理。模型根据明确反馈选择允许的后续动作，不能把所有失败都猜成缺信息或无解。\n\n### 追问与答案\n**把完整草稿交给模型作为工具参数有什么风险？**\n除 tokens 外，还增加模型重新生成确认数据、遗漏字段、使用旧版本的机会。状态已经拥有的数据，优先由程序读取。\n\n**查询工具中的 user_id 让模型填写可以吗？**\n登录身份应来自后端可信上下文。Pydantic 能验证字符串或整数类型，却不能证明这个 ID 属于当前用户。数据来源检查和访问授权也不是同一种检查。\n\n**求解超时等于无解吗？**\n不等于。应返回实际状态，例如超时、有可行解但无最优证明、未找到可行解、已证明不可行。Agent 的动作必须建立在这些区分上。\n\n**增加结构化失败原因是否已经覆盖所有分支？**\n这是设计要求；每个具体工具的错误码与处理分支仍需以代码核对，不能假定所有场景已经统一实现。\n\n### 本轮回答与纠正\n原先认为编译失败后交给模型判断缺信息还是无解；后来能识别数据库连接问题不应追问用户成本。需进一步明确：恢复连接由程序实施，不是模型一句“等待”就能完成。\n\n### 学习结果与复习要求\n已理解可信状态与错误分类；复习时任选一个工具，说清输入、输出、失败责任和副作用。",
+      "tags": [
+        "State",
+        "工具设计",
+        "异常恢复"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-06",
+      "category": "project1",
+      "section": "interview",
+      "title": "06. 扩展工具与防止无效循环",
+      "question": "增加工具需要改哪些地方？如果 Agent 反复调用合法工具却不推进任务，怎样处理？",
+      "answer": "### 面试问题\n增加工具需要改哪些地方？如果 Agent 反复调用合法工具却不推进任务，怎样处理？\n\n### 可以直接讲的回答\n新增工具需要定义名称、用途、参数 schema、执行函数、允许调用条件和返回结构，并接入注册与分发。复用现有 decide / execute_tool 循环时，通常不必新增图节点或边。\n\n动作合法不代表有进展。已讨论的保护会检查近期动作与草稿、输入版本；连续三次同动作且版本不变时，停止这次无效运行。同时使用步数、实际模型请求数、时间等全局预算，防止工具交替调用绕开局部重复检查。\n\n### 追问与答案\n**为什么不是调用三次这个工具就永久禁用？**\n用户提供新信息或草稿发生变化时，重新校验可能完全合理。应结合动作与业务版本判断，而不是固定次数封禁所有后续调用。\n\n**合法但没推进，模型有错吗？**\n可能是决策不佳，也可能是工具反馈不清或允许动作设计不合理。记录状态与反馈后排查，不能只增加无限重试。\n\n**allow list 只在 Prompt 中说明够吗？**\n不够。执行端应基于当前 State 重新判断，即使模型看到过一个工具，也不能保证调用时仍符合前置条件。\n\n### 本轮回答与纠正\n本轮提出“调用三次或五次，当前状态没有变化就不能继续”的方向正确。已细化为同动作、同草稿版本、同输入版本，并区分业务进展与日志变化。\n\n### 学习结果与复习要求\n能解释基本停止条件；还需记住两工具交替循环，以及新增工具不只是补一个函数名。",
+      "tags": [
+        "工具扩展",
+        "循环保护",
+        "预算"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-07",
+      "category": "project1",
+      "section": "interview",
+      "title": "07. 决策上下文如何构建",
+      "question": "Qwen 能直接读 LangGraph State 吗？你们每次给模型哪些上下文，为什么不发全部聊天历史？",
+      "answer": "### 面试问题\nQwen 能直接读 LangGraph State 吗？你们每次给模型哪些上下文，为什么不发全部聊天历史？\n\n### 可以直接讲的回答\nQwen 不能直接读取 Python 状态。程序从 State 和会话数据构建请求：系统指令、当前完整草稿与版本、缺失字段、未处理输入标记、近期用户消息和动作、最近工具反馈，以及允许工具的声明。\n\n已讨论控制器保留最近四条用户消息、近期六个动作，并加入上一条调用的协议反馈。当前草稿负责保存较早对话中仍然有效的事实，因此不能仅靠短历史记忆。减少无关历史可以控制上下文长度和旧信息干扰，但不自动保证没有幻觉。\n\n### 追问与答案\n**四条是四轮对话吗？**\n控制器这里是用户消息口径；澄清工具可能使用首条加近期总消息的不同策略。不能把所有阶段说成统一四轮。\n\n**工具返回的信息会自动进入模型吗？**\n不是。宿主程序必须把观察结果写入状态，并在后续请求中选择字段或构造 tool 消息。\n\n**Prompt 固定就不用查决策输入了吗？**\n不对。模板固定，动态 payload 仍会变化；但排查成本幻觉时，应优先找第一次产生错误的具体调用，区分决策、抽取和更新请求。\n\n### 本轮回答与纠正\n本轮已经理解上下文由程序构建，完整历史会增加 tokens 和旧信息混杂。需要避免说“Qwen 直接拿 State”，以及未经实验量化地声称截断历史一定大幅降低幻觉。\n\n### 学习结果与复习要求\n需能对照 decide 的 payload 逐项解释来源，指出哪些是模板、哪些是动态输入、哪些是协议字段。",
+      "tags": [
+        "上下文",
+        "Prompt",
+        "记忆"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-08",
+      "category": "project1",
+      "section": "interview",
+      "title": "08. 草稿、聊天记录、Checkpoint 与记忆",
+      "question": "你们如何管理上下文记忆？草稿、聊天记录和 checkpoint 有什么区别？",
+      "answer": "### 面试问题\n你们如何管理上下文记忆？草稿、聊天记录和 checkpoint 有什么区别？\n\n### 可以直接讲的回答\n草稿保存当前已确认的业务事实，例如用户先前提出的分配限制，并在修改时形成新版本；聊天记录保存对话内容；checkpoint 保存图执行状态与恢复所需元信息。State 的范围比草稿更大，还包含版本、工具反馈与控制字段。\n\n下一轮构建 Prompt 时，程序把当前草稿等信息发给模型，使较早确认的业务事实不依赖聊天历史始终在上下文中。当前未确认实现跨会话长期偏好记忆，因此新开对话不会自动继承另一个会话的偏好。\n\n### 追问与答案\n**十几轮后如何验证还遵守“乙不能做 T1”？**\n不能只检查原话是否保存在 PostgreSQL。要检查该要求是否进入当前有效草稿、是否参与建模，以及最终结果是否满足它。\n\n**草稿是否保存允许工具列表？**\n草稿主要是业务实例。允许工具通常由整个 State 推导，不能把草稿和 State 当成完全相同对象。\n\n**当前草稿只保存最新信息，会丢掉之前的事实吗？**\n“最新”指最新有效的整份业务实例。未被撤销的早期事实仍保留；旧版本追溯依赖历史快照或记录，而不是让当前字段同时存冲突值。\n\n### 本轮回答与纠正\n本轮能区分聊天内容和执行状态，也正确认识到没有跨对话长期记忆。曾把允许工具归入草稿，已纠正为 State 与派生控制信息。\n\n### 学习结果与复习要求\n已理解会话内记忆；自测时要用一个十轮前约束的例子贯穿草稿、编译与结果检查。",
+      "tags": [
+        "记忆",
+        "草稿",
+        "Checkpoint"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-09",
+      "category": "project1",
+      "section": "interview",
+      "title": "09. Checkpoint 持久化与 interrupt 重放",
+      "question": "LangGraph 如何在 PostgreSQL 中持久化并恢复？interrupt 前的代码为什么可能执行两次？",
+      "answer": "### 面试问题\nLangGraph 如何在 PostgreSQL 中持久化并恢复？interrupt 前的代码为什么可能执行两次？\n\n### 可以直接讲的回答\n图配置 PostgreSQL checkpointer，运行时使用 thread_id 标识线程；框架在执行边界保存状态与后续执行元信息。恢复时用同一个 thread_id 和 Command(resume=...) 提交用户补充，继续等待中的图。\n\ncheckpoint 不是 Python 函数栈。包含 interrupt 的节点恢复时会从节点开头重新执行，所以 interrupt 前的代码可能重复运行。读取草稿通常没有新的业务副作用；插入任务、投递消息等必须设计幂等或调整执行位置。\n\n### 追问与答案\n**问题和任务有什么区别？**\nProblem 是已建模、编译的优化问题；Job 是选择求解器与参数后发起的一次求解。同一问题可以有多次任务，草稿补充阶段通常不需要先创建求解 Job。\n\n**补充成本需要在 interrupt 前创建 Job 吗？**\n不需要。用户补充进入会话和草稿状态；Job 是后续求解阶段的业务对象。\n\n**重复插入只会浪费空间吗？**\n还可能重复执行、产生多个状态与结果、使用户看到错误关联，并造成外部副作用。不能只把问题看成数据库占用。\n\n**session_id 与 thread_id 必须不同吗？**\n概念不同，但本项目使用同一值作为业务会话和图线程的关联。checkpoint_id 则区分该线程下各次快照。\n\n### 本轮回答与纠正\n最初认为程序只写了一遍等待节点，所以不会重复；后来认识到恢复可能重放节点。对任务与问题的区别经过解释后已明确，重复写入风险还需从空间扩大到业务副作用。\n\n### 学习结果与复习要求\n这是重点复习题。需能预测节点中 print、读库、插入任务分别会发生什么，并画出一个恢复时序。",
+      "tags": [
+        "interrupt",
+        "持久化",
+        "副作用"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-10",
+      "category": "project1",
+      "section": "interview",
+      "title": "10. 分阶段 Prompt 与结构化输出",
+      "question": "项目的 Prompt 怎么设计？决策、抽取、更新和结果解释共用一个 Prompt 吗？",
+      "answer": "### 面试问题\n项目的 Prompt 怎么设计？决策、抽取、更新和结果解释共用一个 Prompt 吗？\n\n### 可以直接讲的回答\n不同阶段有不同任务和输出约定，因此采用不同模板，并由程序注入动态数据。控制器模板要求依据状态选择一个允许工具；抽取模板要求从用户原文提取受支持类型的事实、缺失时澄清且不编造；更新模板要求基于已确认草稿产生增量变化；回答模板要求根据程序结果组织语言，保留数值和结论边界。\n\n模板本身是固定规则，实际请求还包括当前原文、草稿、schema、校验反馈或解。决策请求带工具声明，工具内部的抽取请求则有自己的结构化输出要求，不能认为整个项目只向模型发一份固定 Prompt。\n\n### 追问与答案\n**抽取请求输入与抽取 Prompt 有何区别？**\n排错时把动态用户数据叫输入，把固定规则叫模板；广义 Prompt 可包含两者。检查成本 1 时，要分别排查原文输入是否混入该值、模板是否错误设置默认值、模型是否自行补造。\n\n**模型 JSON 不合法怎么办？**\n程序解析与 schema 校验，按已定义的有限修复策略带上错误、原文和 schema 再请求。修复仍需复检，不能无限循环。\n\n**固定模板能保证无幻觉吗？**\n不能。还需要证据与业务验证，避免把提示约束当成事实保证。\n\n**最终回答可以说最优吗？**\n只有求解过程提供相应证明时才能说最优；可行解或当前找到的最好解不能经润色变成全局最优。\n\n### 本轮回答与纠正\n本轮已能解释按角色分 Prompt，但对固定指令具体内容不熟悉。这里补齐了各阶段规则，仍需结合真实模板阅读，避免只背“不同阶段不同 Prompt”。\n\n### 学习结果与复习要求\n复习目标：任选两个阶段，说出各自的固定规则、动态字段、预期输出和失败处理。",
+      "tags": [
+        "Prompt",
+        "结构化输出",
+        "修复"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-11",
+      "category": "project1",
+      "section": "interview",
+      "title": "11. 成本幻觉的定位、修复和边界",
+      "question": "讲一次实际排障：模型把人数 1 填成成本 1，你怎么定位、修复和验证？",
+      "answer": "### 面试问题\n讲一次实际排障：模型把人数 1 填成成本 1，你怎么定位、修复和验证？\n\n### 可以直接讲的回答\n用户只提供分配约束，没有成本，但系统给出了带成本的模型和求解结果。我沿结果、求解输入、编译实例、草稿向前检查，发现首次错误出现在抽取完成后的草稿；再对照抽取请求和原始输出，区分模型生成错误与程序解析或合并错误。\n\n原有数值检查只看数字是否在原文出现，人数 1 也会满足。后续针对分配成本强化来源保护：先在原文副本中排除人数 / 任务数量表达和实体标识符数字，再提取可用数值，逐条核对成本并消耗对应数字出现次数。缺乏依据时不让虚构成本进入确认草稿，而是要求补充。\n\n验证同时覆盖错误样本应拦截、合法成本应保留、重复成本不能共用一处无关数字。这个保护有效减少该类误填，但不是完整的语义事实验证。\n\n### 追问与答案\n**具体用什么实现？是 jieba 或向量匹配吗？**\n已讨论 assignment_scores_sourced 使用确定性规则：正则处理特定数量短语，排除人员 / 任务标识符，再提取数值并匹配、消耗。没有用向量相似度证明数字来源。\n\n**“每项任务 1 人”中的 1 是先被成本用掉，再失效吗？**\n不是。人员数量约束中的数字要先从成本候选依据中排除；逐个消耗的是剩下的可用数字。如果先允许成本占用人数 1，第一个错误仍然会通过。\n\n**会漏什么？会误伤什么？**\n甲乙的 5、4 被交换时，数值集合仍一致，可能漏过；“甲乙成本都是 3”一处数字支持两条合法成本，简单消耗可能误伤。单位、否定、撤销旧值也需要额外语义处理。\n\n**多轮合并检查只是重复同一算法吗？**\n不是。已讨论 merged 数值检查侧重用户原文中是否存在数值，不能声称自动具备强化 assignment 保护的全部能力。\n\n**跑一次正确了就足够吗？**\n只证明该例改善。还要有正例、反例、多轮修改和边界例；测试通过也只覆盖已测试的范围。\n\n### 本轮回答与纠正\n最初解释为“匹配一个内容后失效”，容易把排除人数和消耗成本混为一谈。后续已明确先排除不合格依据，再逐个消耗。对函数名原本不熟悉，因此应先理解源码输入输出，再背排障故事。\n\n### 学习结果与复习要求\n属于需要加强的源码题。目标是脱离提示完整复盘，并主动说出一个漏检和一个误检例子。",
+      "tags": [
+        "幻觉排障",
+        "证据核验",
+        "回归测试"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-12",
+      "category": "project1",
+      "section": "interview",
+      "title": "12. 超时重试、主动重算与幂等键",
+      "question": "创建求解任务时请求超时了，客户端重试会不会生成两个任务？如何区分重试和用户主动再求解？",
+      "answer": "### 面试问题\n创建求解任务时请求超时了，客户端重试会不会生成两个任务？如何区分重试和用户主动再求解？\n\n### 可以直接讲的回答\n请求超时只说明客户端没及时拿到结果，不能证明后端未创建任务或 worker 已停止。同一次提交的重试应复用 Idempotency-Key；用户主动发起新一次求解应生成新键。\n\n服务端用 PostgreSQL 唯一约束保护幂等键，原子插入发生冲突时读取并返回已有 Job。只有真正新建时才进入对应投递分支。不能仅靠 problem_id 去重，因为同一问题允许多次求解，也不能只靠先查再插入处理并发。\n\n### 追问与答案\n**相同 problem_id、相同求解器、相同参数，用户主动再点一次呢？**\n表达新求解意图时应允许新任务并使用新键。需要由客户端交互定义区分同次重发与新提交，不能由服务端仅根据参数相同猜测。\n\n**两个请求同时查到没有旧任务，怎么办？**\n数据库唯一约束与 ON CONFLICT 处理是最后保证。内存判断或先查询不能消除并发竞争。\n\n**项目里只有这里有幂等吗？**\n请求级 Idempotency-Key 主要讨论的是创建 Job；同版本编译产物的稳定 ID / upsert、worker 锁与完成检查属于其他层的重复保护，不等于共用这一个请求键。\n\n**不传键会怎样？相同键但请求不同呢？**\n当前默认键含随机值，不保证两次请求自动去重。相同键但请求体不同的完整冲突检测不能当成已实现，可用请求摘要进一步完善。\n\n**唯一约束是否保证恰好执行一次？**\n不保证数据库和队列跨系统原子性，也不自动消除重复投递或外部副作用。需结合投递恢复、worker 保护和业务幂等说明。\n\n### 本轮回答与纠正\n最初计划用 problem_id 判断重试，后来理解同一个问题可以主动重算，提出需要数据库插入冲突检查。现应完整表述为业务意图键、唯一约束与返回旧任务。\n\n### 学习结果与复习要求\n已理解主要原则；重点复习两请求并发时序、同键不同请求、写库成功但投递失败三个边界。",
+      "tags": [
+        "幂等键",
+        "数据库",
+        "重试"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-13",
+      "category": "project1",
+      "section": "interview",
+      "title": "13. FastAPI、Redis、Celery 的服务链路",
+      "question": "用户提交一次求解后，FastAPI、PostgreSQL、Redis、Celery worker 各做什么？",
+      "answer": "### 面试问题\n用户提交一次求解后，FastAPI、PostgreSQL、Redis、Celery worker 各做什么？\n\n### 可以直接讲的回答\nFastAPI 本身就是后端接口层，负责接收并校验提交、调用应用服务创建任务，尽快返回 job_id。PostgreSQL 保存任务、问题关联和结果；应用服务通过 Celery 把任务消息投递到 Redis broker；Celery worker 独立消费任务、读取求解输入、运行求解器并保存执行状态和结果。\n\n返回 job_id 只表示任务已被受理或创建，不能当成求解成功。前端可查询状态或接收通知；浏览器关闭不会自然取消已经开始的后台计算，重新打开后可以查询持久化结果。\n\n### 追问与答案\n**Redis 是求解器吗？Celery worker 主要负责投递吗？**\n不是。Redis 在此作为 broker 承载队列消息，应用提交端发起投递，worker 消费并执行。Redis 的事件通知和锁用途也应与队列区分。\n\n**为什么 FastAPI 用 async 还需要 Celery？**\nasync 主要帮助等待 I/O 时让出执行机会，不会自动将耗时 CPU 求解移到独立进程。worker 提供计算与请求处理的隔离。\n\n**浏览器关掉以后，回传超时是不是结果丢了？**\n结果保存到 PostgreSQL 后可重新查询，系统不应依赖原 HTTP 连接一直存在。通知断线与任务失败不是一回事。\n\n**数据库中有 Job 就代表一定会执行？**\n不一定。写库和队列投递之间可能失败，要观察队列、worker 与任务状态；进一步可用补投或 outbox 设计增强一致性。\n\n### 本轮回答与纠正\n起初不知道 Redis 的作用，并把 worker 说成投递任务。后续已理解创建成功不等于求解完成、关前端不停止后台。应把“回传超时”改为“重新连接后按任务编号查询”。\n\n### 学习结果与复习要求\n主链路已理解。自测用六个箭头画出提交、存储、投递、消费、计算、查询，并指出每一步由谁做。",
+      "tags": [
+        "FastAPI",
+        "Redis",
+        "Celery"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-14",
+      "category": "project1",
+      "section": "interview",
+      "title": "14. 本地部署、AWQ、HTTP 与显存",
+      "question": "Qwen3-32B-AWQ、vLLM 分别是什么？本地模型为什么还调用 HTTP，16GB 权重需要多少显存？",
+      "answer": "### 面试问题\nQwen3-32B-AWQ、vLLM 分别是什么？本地模型为什么还调用 HTTP，16GB 权重需要多少显存？\n\n### 可以直接讲的回答\nQwen3 是模型系列，32B 是约 320 亿参数，AWQ 是一种考虑激活信息的权重量化方法。项目使用已量化的 4 位权重；vLLM 负责加载模型、GPU 推理和提供服务接口。Python 后端发送 messages / tools，获取模型输出。\n\nHTTP 可以在同一主机的回环地址通信，推理仍然在自己的 GPU 上。将模型服务与业务服务分离有利于 GPU 复用、并发和独立维护。模型权重通常常驻 GPU，不是每轮重新加载，也不是保存在业务数据库里。\n\n4 位权重理论大小不等于完整运行显存；还要为 KV cache、中间张量、运行时工作区等留空间，因此不能以约 16GB 权重推断 16GB 显存够用。\n\n### 追问与答案\n**KV cache 与 checkpoint 有什么区别？**\n前者是模型推理中的注意力计算缓存；后者是业务图状态与执行元信息的持久化。PostgreSQL 恢复会话不会恢复模型 GPU 缓存。\n\n**Agent harness 会占显存吗？**\nPython 编排与状态通常占 CPU 内存；其调用的 GPU 模型或工具才使用显存，不应把所有 Agent 代码算成额外 GPU 负担。\n\n**位宽越高越好，还是模型越大越好？**\n资源、精度、延迟与吞吐要一起考虑。在同一硬件预算下测抽取、工具选择和任务完成质量，再决定配置，不凭单一参数下结论。\n\n**其他部署方式有哪些？**\n可区分直接在 Python 进程加载、独立推理服务、容器化服务，以及远端托管接口。工具名和支持情况应另查当前文档，面试重点说明自己实际使用的 vLLM 链路，不把了解过的部署方式说成亲手做过。\n\n### 本轮回答与纠正\n本轮已知道推理缓存也占显存，但曾把权重存储与数据库混在一起，并把 harness 的内存笼统算成显存。“16GB 卡只能放 12GB 模型”只能是特定配置经验，不能概括所有模型。\n\n### 学习结果与复习要求\n基础已理解；复习要能解释权重、KV cache、业务 State 三类数据分别存哪里，核对当前服务启动参数后再报具体数值。",
+      "tags": [
+        "vLLM",
+        "Qwen",
+        "AWQ",
+        "显存"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-15",
+      "category": "project1",
+      "section": "interview",
+      "title": "15. 性能定位与上下文成本",
+      "question": "如果一次 Agent 请求很慢，你怎样定位瓶颈？有哪些可以验证的优化方向？",
+      "answer": "### 面试问题\n如果一次 Agent 请求很慢，你怎样定位瓶颈？有哪些可以验证的优化方向？\n\n### 可以直接讲的回答\n先分层计时：记录每个模型请求的耗时、调用数和 tokens，工具执行耗时，队列等待，QUBO 编译、求解及后处理时间，再看整体系统延迟。模型请求可能包含服务排队和网络等待，工具内部也可能调用模型，所以分项统计要避免重复相加。\n\n可考虑的优化包括：只有一个合法工具且参数确定时跳过决策调用；限制无关历史输入，由当前草稿保留有效事实；排查重复抽取、修复请求和无效循环。改动后用相同样本核对正确性、调用数、tokens 和延迟，不能仅凭少一次调用就宣布整体收益。\n\n### 追问与答案\n**你的“最近四次对话”具体指什么？**\n已讨论控制器是最近四条用户消息；其他阶段截取方式可能不同。必须保留当前有效草稿，否则截断会丢掉早期约束。\n\n**工具内部调用模型怎么计数？**\n在实际模型传输层计数，而不是只数 decide 次数。一次更新工具可能额外调用模型，结构修复也算请求。\n\n**只看平均时延够吗？**\n还要关注分位数、长尾、异常率，并按简单任务、多轮任务、求解负载分组。人为等待补充的时间应与系统处理时间分开。\n\n### 本轮回答与纠正\n已提出分别计时模型、工具和求解的正确方向，并提出单工具直通和裁剪历史。需补齐队列等待与嵌套模型调用的归属，避免总耗时重复计算。\n\n### 学习结果与复习要求\n已能提出分析框架；待实际埋点与对照实验后再给具体性能改善比例。",
+      "tags": [
+        "性能",
+        "调用成本",
+        "上下文"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-16",
+      "category": "project1",
+      "section": "interview",
+      "title": "16. 公平对照、测试与效果评估",
+      "question": "如何证明 Agent 比固定工作流更好？功能测试和几个真实烟测能证明优势吗？",
+      "answer": "### 面试问题\n如何证明 Agent 比固定工作流更好？功能测试和几个真实烟测能证明优势吗？\n\n### 可以直接讲的回答\n不能只证明系统能运行，还要做公平对照。固定工作流也使用同样的模型、工具和验证机制，主要改变下一步动作的决定方式。测试集包含完整需求、缺失信息、多轮修改、冲突、不支持和工具故障等情况，避免只挑有利样本。\n\n同时统计任务正确率、误填与误拦截、模型调用和 tokens、系统延迟、恢复成功情况，并按场景分别报告。若复杂任务 Agent 更好、简单任务更慢，应如实呈现，考虑混合策略。回归测试和少量烟测证明指定功能路径，并不能直接证明 Agent 架构优于工作流。\n\n### 追问与答案\n**只拿缺失信息的题测试自主能力可以吗？**\n不够。固定工作流也能检测缺失、调用模型补齐。更应观察多轮修改、不同反馈组合下的正确动作与恢复质量。\n\n**Agent 一定能减少调用吗？**\n不一定。决策本身增加调用，重试也有成本。需要真实记录，不能因为逻辑更灵活就推断更省。\n\n**39 项测试、511 种匹配关系证明什么？**\n分别是历史阶段的回归与有限规模的可行性核对，不是 511 类业务问题，也不是用户规模或公平基准。不要与另一阶段 42 项测试机械相加。\n\n**如何做更可信的实验？**\n固定模型版本、输入、工具与预算，记录配置和原始输出，多次重复并分组统计；若新增功能改变多个模块，考虑消融以区分收益来源。\n\n### 本轮回答与纠正\n本轮已能指出“完成用户问题不代表 Agent 比工作流好”，也认同真实呈现简单与复杂场景差异。此前提到 Agent 会节省调用，应改为待实测的假设。\n\n### 学习结果与复习要求\n评估逻辑已理解；当前资料只能引用历史功能证据。最新实验需核对 README 与结果文件后再更新结论。",
+      "tags": [
+        "评估",
+        "对照实验",
+        "指标"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-17",
+      "category": "project1",
+      "section": "interview",
+      "title": "17. AI 辅助开发与源码掌握",
+      "question": "用了 AI 辅助写代码，你如何保证自己理解实现、能发现错误并对结果负责？",
+      "answer": "### 面试问题\n用了 AI 辅助写代码，你如何保证自己理解实现、能发现错误并对结果负责？\n\n### 可以直接讲的回答\nAI 可以帮助解释代码、提出方案和生成修改，但我需要看实际差异，弄清输入来源、核心判断、状态写入和错误路径，再用正反例验证。不能把“询问 AI 改了哪里”当作最终审查。\n\n以成本来源保护为例，我需要理解 assignment_scores_sourced 的输入是用户来源文本、问题类型与草稿，知道它什么时候返回失败、调用者是否真的阻止写入，以及正确成本是否被误伤。测试既检查函数判断，也检查真实流程中是否发生追问、错误草稿是否未被提交。\n\n### 追问与答案\n**不认识函数名怎么办？**\n先解释含义并搜索定义与调用者，不要求凭空记忆。assignment_scores_sourced 可理解为“分配问题的成本是否有来源依据”。真正重要的是能沿数据流读懂，而不是只背英文名称。\n\n**只测函数返回 false 足够吗？**\n不够。如果上层忽略返回值、后面又覆盖草稿或错误分支仍编译，系统照样可能输出错结果。要观察调用点与下游状态。\n\n**如何诚实描述贡献？**\n讲自己识别的问题、确认的设计、审查和验证的方法，明确 AI 辅助部分，不声称独立实现全部框架或求解算法。\n\n**当前最需要补哪种训练？**\n选一条调用链，逐步指出输入、模型输出、解析、检查、写入与返回；再独立修改一个小边界条件并验证，建立从理解到操作的闭环。\n\n### 本轮回答与纠正\n本轮回答是“问 AI 改了哪里，再做实验”，这是起点但还缺独立代码审查；同时明确提出不知道函数名时无法回答具体位置。资料先补函数职责，再要求定位，避免靠陌生术语考记忆。\n\n### 学习结果与复习要求\n仍需加强。验收标准是能不依赖 AI 提示解释一次真实 diff，并指出一个遗漏分支及验证方法。",
+      "tags": [
+        "AI 辅助开发",
+        "源码",
+        "测试"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p1-iv-18",
+      "category": "project1",
+      "section": "interview",
+      "title": "18. 单工具确定性直通优化",
+      "question": "如果只能改进一个点，你会如何减少模型调用？哪些状态可以安全跳过决策模型？",
+      "answer": "### 面试问题\n如果只能改进一个点，你会如何减少模型调用？哪些状态可以安全跳过决策模型？\n\n### 可以直接讲的回答\n我会在当前允许动作只有一个、且所需参数已由程序唯一确定的情况下，跳过“选择工具”的模型请求，直接构造内部动作进入现有执行节点。执行端仍重算允许动作、检查版本和参数，并正常记录执行反馈与预算。\n\n这个优化只减少控制器的选择调用。例如 update_draft 即使被直接选中，工具内部理解用户修改仍可能调用模型。若唯一工具还需要模型生成追问内容或其他未确定参数，就不能仅凭工具数量为一强行直通。\n\n目前这是基于讨论提出的优化方案；需实现并做对照验证后，才可写实际延迟或调用数收益。\n\n### 追问与答案\n**只有一个工具就一定安全吗？**\n不一定。还要确认参数固定、前置条件满足、没有需要人确认的动作，并且不会跳过执行时的状态检查。\n\n**执行时 State 变了怎么办？**\n与模型选出的动作一样，执行端重新校验；直通不能绕过守卫。需要记录动作来自程序还是模型，便于追踪。\n\n**是否需要伪造一个模型 tool_call？**\n不应把程序决策冒充真实模型响应。内部可以使用统一动作结构，但日志应区分来源；后续反馈按模型协议合法组织，不能凭空声称发生了模型调用。\n\n**怎么验证没有破坏行为？**\n相同样本比较最终草稿与结果、追问行为、异常路径、恢复行为，以及实际调用数、tokens 和时延；覆盖零工具、一工具固定参数、一工具动态参数和多个工具。\n\n**面试如何总结这个取舍？**\n把确定且可验证的控制交给程序，把理解用户语言与真正存在选择空间的部分交给模型，依据实验决定边界。\n\n### 本轮回答与纠正\n本轮已明确提出“一个合法工具且参数固定时直接执行”，这是比单纯数工具更完整的条件。必须继续保留执行保护，并把计划与已上线结果分开。\n\n### 学习结果与复习要求\n方案表达已清晰；下一阶段可作为小型独立编码与评估练习。十八题第一轮到这里结束，进入源码演示与限时模拟面试，而不是无限追加新题。",
+      "tags": [
+        "性能优化",
+        "确定性路由",
+        "设计取舍"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-06",
+      "category": "project2",
+      "section": "overview",
+      "title": "6. Agent 循环、工具注册与多意图路由（ask_local.py / tools.py）",
+      "question": "这个 Agent 一共有哪些工具？模型如何根据用户意图在本地问答、全网发现和想法查重之间切换？",
+      "answer": "### 一句话机制\n本项目底层复用 **PaperQA2 的单 Agent 多步 Tool-Calling 循环**（基于 `aviary` 环境与 `EnvironmentState`），但通过定制工具白名单与结构化系统提示词，把原本单一的论文问答 Agent 改造为覆盖三大科研工作流的受控路由系统。\n\n### 工具注册清单与刻意裁减\n在 `ask_local.py` 的 `make_settings()` 中，系统注册了受控工具集，并**显式移除了不稳定的自动下载/机构登录工具**（`download_paper`、`download_selected_papers`）：\n\n| 工具名 | 源码类（`tools.py`） | 职责说明 |\n|---|---|---|\n| `paper_search` | `PaperSearch` | 检索本地 `papers/` 已建好的 Tantivy 文献索引 |\n| `gather_evidence` | `GatherEvidence` | 对命中文档做分块向量召回、相关性打分与带页码证据总结 |\n| `gen_answer` | `GenerateAnswer` | 基于已收集的 `EnvironmentState.contexts` 生成带引用答复 |\n| `discover_papers` | `DiscoverPapers` | 联网检索学术论文，支持年份、CCF-A、JIF 硬过滤与本地库归属核验 |\n| `compare_idea` | `CompareIdea` | 科研想法查重主工具，执行本地+全网双路查重并写入 `idea_trace` |\n| `reset` / `complete` | `Reset` / `Complete` | 重置检索上下文或正式结束 Agent 循环 |\n\n### 三类意图的明确路由边界\n系统提示词（`agent_system_prompt`）对路由行为做了严格约束，避免模型乱调工具：\n1. **科研想法查重 / 创新性评估**：必须优先调用 `compare_idea`，先在参数 `elements` 中拆解四要素（未提及项留空，严禁捏造模型名），并分别传入 `broad_query` 与 2–4 条 `queries`，拿到结构化对比结果后再 `gen_answer` → `complete`。\n2. **本地 PDF 深度精读**：依次调用 `paper_search` → `gather_evidence` → `gen_answer` → `complete`，并在提示词中强约束引用必须使用 Chunk 标签中的 **PDF 页码区间**，不得使用期刊文章号或参考文献页码冒充。\n3. **全网找文 / 核验某篇是否在本地**：调用 `discover_papers`，严格区分 `only_new=true`（只要缺失论文）与 `only_new=false`（查本地成员/DOI 核验）；严禁猜测 CCF 或影响因子，缺失全文时返回官方链接由用户手动放入 `papers/`。\n\n### 与企业实际 Agent 落地的对应关系\n| 本项目实践 | 企业级 Agent 对应场景 |\n|---|---|\n| 裁减不稳定自动爬虫，改为返回受控链接 | 高风险外部动作降级为人工确认，保障合规与 SLA |\n| 强制按意图拆分检索工具与只读元数据查询 | 避免把简单查状态请求打到昂贵的长文档 RAG 管线 |\n| `EnvironmentState` 统一承载证据与 `idea_trace` | 有状态 Agent 会话上下文与可观测性透传 |",
+      "tags": [
+        "Agent循环",
+        "Tool Calling",
+        "工具路由"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-07",
+      "category": "project2",
+      "section": "overview",
+      "title": "7. 国产模型接入、LiteLLM 路由与 Thinking 模式协议适配",
+      "question": "原生 PaperQA2 强绑定 OpenAI，本项目是怎么无痛接入 DeepSeek 和阿里云百炼，并解决 Thinking 模式冲突的？",
+      "answer": "### 双厂商国产底座配置（`ask_local.py`）\n原生 PaperQA2 默认依赖 OpenAI 对话模型、OpenAI Embedding 和欧美学术付费 Key。我们在 `ask_local.py` 的 `configure()` 与 `make_settings()` 中完成了全链路国产化适配：\n\n| 能力层 | 模型与厂商 | 接入方式（LiteLLM） |\n|---|---|---|\n| **主回答 / 证据总结 LLM** | DeepSeek（`deepseek/<model>`） | 通过 `DEEPSEEK_API_KEY` + `https://api.deepseek.com` 路由 |\n| **Agent 工具决策 LLM** | DeepSeek（关闭 Thinking） | 独立配置 `agent_llm_config`，注入 `thinking: disabled` |\n| **稠密向量 Embedding** | 阿里云百炼 `text-embedding-v4` | 1024 维，走工作空间 OpenAI 兼容端点，`batch_size=10` |\n\n### 一个真实的协议坑：Thinking 模式与强制 `tool_choice` 冲突\nPaperQA2 的 Agent 循环在某些状态转移轮次（例如已有足够证据时强制调用 `gen_answer` 或 `complete`）会向模型接口发送**强制工具选择参数（`tool_choice`）**。而 DeepSeek 深度思考模式（Thinking）在协议层**不支持强制指定工具**，直接调用会直接 400 报错中断。\n\n**工程解法**：在 `ask_local.py` 中把 `llm`/`summary_llm` 与 `agent_llm` 解耦，专门为 `agent_llm_config` 注入非思考配置：\n```python\nagent_config = {\"model_list\": [{\n    \"model_name\": model,\n    \"litellm_params\": {\n        \"model\": model,\n        \"extra_body\": {\"thinking\": {\"type\": \"disabled\"}}\n    },\n}]}\n```\n这样既保证了 Agent 多步工具选择 100% 稳定，又不影响主回答环节的深度推理能力。\n\n### 离线友好与目录隔离工程细节\n- **本地成本表防启动卡顿**：显式设置 `LITELLM_LOCAL_MODEL_COST_MAP=True`，防止 LiteLLM 每次启动联网拉取远端模型价格表超时。\n- **工作区缓存收敛**：在 `configure()` 中将 `PQA_HOME`、`TIKTOKEN_CACHE_DIR`、`XDG_CACHE_HOME` 全部重定向到项目内 `.cache/` 目录，保证索引、分词器缓存和 Trace 日志随项目自包含，不污染全局用户环境。\n- **嵌入批量限流保护**：百炼 `text-embedding-v4` 接口单次批大小受限，配置 `embedding_config={\"batch_size\": 10}` 防止大 PDF 入库时一次性提交过多分块触发接口报错。",
+      "tags": [
+        "DeepSeek",
+        "阿里云百炼",
+        "LiteLLM",
+        "模型适配"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-08",
+      "category": "project2",
+      "section": "overview",
+      "title": "8. 本地 PDF 增量入库、Tantivy 存储与双 429 优雅降级",
+      "question": "把 PDF 放进 `papers/` 目录后，底层是如何解析入库、检测替换或损坏，并在外部元数据 API 限流时做到不崩溃的？",
+      "answer": "### 端到端入库数据流\n`get_directory_index()`（`src/paperqa/agents/search.py`）扫描 `papers/` 目录，针对需要入库的文件执行：\n1. `pypdf` 抽取文本并切分带页码标签的 `Text` 分块（`parsing.multimodal=False` 避免无谓视觉调用）；\n2. 尝试通过 Crossref / Semantic Scholar 元数据客户端补全标题、作者、DOI、年份（`upgrade_doc_to_doc_details()`）；\n3. 调用百炼 `text-embedding-v4` 批量计算所有分块的 1024 维向量；\n4. 将 `Docs` 对象序列化落盘，同时把元数据与全文写入 **Tantivy 倒排索引**。\n\n### 基于 `source_hashes.json` 的四态增量幂等同步\n为了解决旧版“损坏文件每次重跑卡死、同名 PDF 替换不更新”的顽疾，我们在 `SearchIndex` 中新增持久化 `source_hashes.json` 记录每个相对路径对应的 **MD5 内容哈希**（对已有生产库自动从 `doc.content_hash` 懒回填，15 篇仅耗时 0.44s，零重索引）：\n\n| 文件状态 | 检测判定逻辑 | 系统处理策略 |\n|---|---|---|\n| **未变更正常文件** | 路径存在且当前 MD5 == 历史 MD5 | 直接跳过（80 篇仅 **0.51s**） |\n| **同名文件被替换** | 路径存在但当前 MD5 != 历史 MD5 | 调用修复后的 `delete_document()` 清旧索引 → 重新解析入库 |\n| **损坏 / 空 PDF** | 解析抛出 `ValueError \\| ImpossibleParsingError` | 绑定当前 MD5 记为不可恢复状态；文件不修则永久跳过 |\n| **瞬态失败（断网/超时）** | 历史标记为 `ERROR` 且非不可恢复 | 下次同步自动重试，保证最终一致性 |\n\n### 双 429 限流下的无损降级链路\n原生 PaperQA2 在入库补全元数据时，只要 Crossref 和 Semantic Scholar 返回 `429 Too Many Requests`，整个并发入库就会崩溃。我们打通了三层防线：\n1. **客户端异常基类收敛**（`clients/client_models.py`）：`DOIOrTitleBasedProvider.query()` 从只抓 `httpx.RequestError` 改为捕获基类 `httpx.HTTPError`（覆盖 `429/403/5xx`）。\n2. **后处理器容错**（`MetadataPostProcessor.process()`）与 `docs.py` 兜底：捕获元数据升级异常而不中断分块与向量化。\n3. **本地首页元信息抽取**（`pdf_citation.py: read_partial_pdf_metadata()`）：外部元数据全挂时，自动从 PDF 首页文本和文件属性提取可用标题/作者/年份，确保实测**双外部源全返 429 时仍 100% 稳定入库**（已由 `test_index_ingestion.py` 与 `.cache/ingestion-429-result.json` 实测验证）。",
+      "tags": [
+        "增量入库",
+        "Tantivy",
+        "MD5",
+        "429降级"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-09",
+      "category": "project2",
+      "section": "overview",
+      "title": "9. 本地混合检索深度拆解：预计算向量、IDF、MMR 与噪声清洗",
+      "question": "`indexed_local_passages()` 内部具体怎么算分？为什么能兼顾 18.3× 提速、跨语言召回和 94.7% 抗污染？",
+      "answer": "### 从 O(N) 重解析到 O(1) 向量复用\n旧版 `local_passages()` 每次查重都调用 `_parse_pdf_files()` 用 `pypdf` 逐页重读目录里所有 PDF，再用简单英文词频打分。新版 `indexed_local_passages()`（`src/paperqa/sources/ideas.py`）彻底重构为 6 步流水线：\n\n1. **复用索引缓存（`pdf_reparse_count = 0`）**：直接读取 `SearchIndex` 中已落盘的文档分块文本与 1024 维百炼向量；仅对尚未入库或标记 `ERROR` 的个别 PDF 触发单文件 `pypdf` 兜底回退。\n2. **学术 PDF 文本清洗（`normalize_chunk_text()`）**：\n   - 连字归一化：将 PDF 字体常见的 `ﬁ/ﬂ/ﬀ/ﬃ/ﬄ` 统一还原为 `fi/fl/ff/ffi/ffl`，防止 `classiﬁcation` 匹配失败；\n   - 跨行断词合并：将排版折行产生的 `hyperspec-\\ntral` 还原为完整单词。\n3. **参考文献区裁剪（`is_reference_chunk()`）**：自动识别并剥离 **IEEE（`[1] ...`）** 和 **MDPI（`1. Author, A. ...`）** 风格的参考文献页，杜绝末尾几十篇他引标题把不相关论文拉进候选池。\n4. **单次查询嵌入 + 混合打分**：\n   - 仅对本次查重文本做 **1 次**在线 Embedding（1024 维），与本地全部缓存分块计算余弦相似度；\n   - 扫描整个本地库统计**语料级 IDF**，自动压低同领域高频废词（如 `hyperspectral`、`network`），抬高区分具体方法机制的特征词权重；\n   - 语义分与词法分联合排序定位 Top-5 论文。\n5. **跨领域相关性门控（Relevance Gate）**：单篇论文必须满足 **`vec_max >= 0.38` 或 `lex_norm >= 0.25`** 才放行。查生物/材料想法时，本地高光谱遥感论文会被整批拦截（36 题盲测跨领域无本地污染率 **18/19 = 94.7%**）。\n6. **MMR 多样性片段精选（`_mmr_select_chunks()`）**：在每篇入选论文内部，以 **`lambda = 0.78`** 执行最大边际相关性挑选，最多取 **4 个**信息互补的分块送入对比，避免 4 段全是摘要/引言车轱辘话。\n\n### 关键实战验证\n- **跨术语语义兜底**：在 Case 04 中，即便英文查询词全部写成了 `transformer`，系统依然凭 1024 维向量把采用状态空间模型的 `MambaHSI` 精准排在 **第 1 位**。\n- **规模扩展收益（实验 B）**：16 / 50 / 80 篇本地库规模下，检索均耗时分别为 **0.999s / 2.459s / 3.228s**（对比旧版 22.5s / 43.9s / 59.2s，提速 **17.9×～22.5×**），且 80 篇时 Top-5 召回率从 **60% 跃升至 90%**。",
+      "tags": [
+        "混合检索",
+        "MMR",
+        "IDF",
+        "PDF清洗"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-10",
+      "category": "project2",
+      "section": "overview",
+      "title": "10. 全网多源检索、作者消歧、三级摘要回填与 MCP 封装",
+      "question": "在线查重和文献发现是怎么联动 Crossref、arXiv、OpenAlex、Europe PMC 四个数据源并防错配的？",
+      "answer": "### 双工具分工：全网发现 vs 想法查重\n- **`discover_papers`（`discovery.py`）**：面向“帮我找近 3 年 CCF-A 顶会 / JIF > 10 的论文”或“查某篇 DOI 是否在我本地库里”的检索需求，严格保留硬条件过滤，不编造指标，并比对 `local_identifiers()` 标注本地是否存在。\n- **`compare_idea` 在线路（`ideas.py: retrieve()`）**：面向“隐藏标题/无作者名的科研点子查重”，走 **宽/窄互补查询 → 双源合并消歧 → LLM 精筛 → 三级摘要补全** 链路。\n\n### 关键工程设计细节\n| 环节 | 核心函数与文件 | 解决的实际问题 |\n|---|---|---|\n| **Crossref 单路容错** | `discovery.py: crossref_search(..., errors=...)` | 4 条查询里哪怕 1 条超时或 429，保留其余 3 条健康结果，仅当全部失败时报错 |\n| **arXiv 并行互补** | `arxiv_search.py: arxiv_search()` | 补齐 Crossref 缺失预印本与缺失摘要的短板，解析 Atom XML 提取首作者与 PDF 链接 |\n| **第一作者消歧合并** | `ideas.py: _author_surname()`、`authors_compatible()`、`rank_online()` | 合并 Crossref 与 arXiv 候选时，既比对归一化标题，又校验第一作者姓氏兼容性，防止同名不同作者论文串台 |\n| **LLM 标题摘要精筛** | `ideas.py: select_online()` | 替代旧版“按英文词频硬截断前 12 篇”，由模型通览候选池标题与摘要，精准保留最相关文献 |\n| **三级摘要回填** | `ideas.py: public_abstract()`、`decode_openalex_abstract()` | 针对 Crossref 无摘要论文，依次走 `① Europe PMC (DOI) → ② OpenAlex (DOI + 倒排索引解码) → ③ OpenAlex (精确标题)` |\n| **Crossref MCP 封装** | `crossref_server.py: search_works()` | 将 Crossref 检索按标准 MCP 协议暴露，配有 11 项 `test_discovery_mcp.py` 单元测试 |\n\n### 踩过的真实错配坑：DOI 碰撞防线\n在实测调优过程中，我们曾捕获到一个极其隐蔽的脏数据案例：某篇论文的外部元数据带了一个错误的 CVPRW DOI，导致按 DOI 去 OpenAlex 拉摘要时，张冠李戴拉回了另一篇完全不相关的研讨会论文摘要！\n**修复**：在 `public_abstract()` 的 Europe PMC 和 OpenAlex DOI 查询路径中，强制校验**返回文献的归一化标题与目标标题必须一致**，否则丢弃该 DOI 命中并自动回退到精确标题检索。",
+      "tags": [
+        "多源检索",
+        "作者消歧",
+        "OpenAlex",
+        "MCP"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-11",
+      "category": "project2",
+      "section": "overview",
+      "title": "11. 反幻觉护栏设计：逐字原句核验与 [N] 引用归属溯源",
+      "question": "如何从代码层杜绝“模型编造论文原句”以及“把 A 论文引用的 B 论文方法当成 A 的原创方法”？",
+      "answer": "### 核心设计原则：确定性代码兜底\nPrompt 里的“请严格忠于原文”属于概率约束，在 30k+ Token 长上下文下模型仍会偶发改写引文或混淆归属。因此在 `ideas.py` 的 `compare()` 与 `render()` 中，我们落地了**三道确定性代码护栏**。\n\n### 护栏一：Precision-First 逐字原句核验\n- 对比阶段要求模型为每篇候选论文输出 `quote` 及对应的证据编号 `passage`；\n- 代码执行严格子串核验（`snippet in evidence_text`）；\n- 只要原文里找不到这段精确子串（哪怕只是模型顺手改写了两个介词或漏了一个字母），代码**一律强制降级标为 `待核实`**，绝不对外冒充原文摘录。\n- *实测权衡*：在实验 A 中使用 DeepSeek 非思考模式处理长上下文时，本地 10 篇虽 100% 排第 1，但有 5 篇因轻微改写被严格拦下并标为 `待核实`——这是“宁可保守标注、绝不放出一条伪造引文”的刻意取舍。\n\n### 护栏二：`evidence_role` 归属确定性降级\n要求模型在输出相似结论前，先对支撑证据做四分类角色判定：\n\n| `evidence_role` 枚举 | 含义 | 代码层最终定级约束 |\n|---|---|---|\n| `own_mechanism` | 该论文自己提出的核心方法 | 允许评为「方法重合」或「部分相似」 |\n| `ablation_or_baseline` | 仅在消融实验或基线对比中提到该方法 | **强制降级为 `主题相关`** |\n| `adopted_prior_work` | 直接沿用前人已有模块 | **强制降级为 `主题相关`** |\n| `shared_topic_only` | 仅研究任务/领域相同，机制不同 | **强制降级为 `主题相关`** |\n\n### 护栏三：本地 PDF `[N]` 参考文献自动溯源\n当本地论文 A 的证据段里出现 `[54]` 这样的方括号引用号时，`cited_numbers_in_text()` 提取编号，`extract_pdf_references()` 解析论文 A 末尾的参考文献区（**专门处理并剥离 CVPR 论文参考文献末尾附带的页码回链**），自动把 `[54]` 还原为真正的原创论文题录。\n\n### 真实诊断验证（Case 07，`.cache/p1-attribution-check.json`）\n查询 Vision Mamba 双向扫描机制时：\n- 真正的原创论文 **`Vision Mamba`** 稳居 **第 1 位（`方法重合`）**；\n- 本地论文 **`Mamba-Reg`** 虽然正文多处提及该机制，但被护栏准确识别并降级为 **`主题相关`**，同时自动附带溯源：`文内引用溯源：[54] Lianghui Zhu ... Vision Mamba (ICML, 2024)`。",
+      "tags": [
+        "反幻觉",
+        "引文核验",
+        "引用溯源",
+        "护栏"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-ov-12",
+      "category": "project2",
+      "section": "overview",
+      "title": "12. 可观测性工程：结构化 Trace 与全链路诊断",
+      "question": "一次多步 Agent 调用耗时几十秒、消耗上万 Token，怎么知道时间花在哪、为什么某篇论文没招出来？",
+      "answer": "### 全链路结构化 Trace 设计\n很多个人 Agent 项目一旦答错只能靠猜和盲调 Prompt。我们在 `ideas.py`（`LAST_TRACE`）、`tools.py`（`EnvironmentState.idea_trace`）和 `ask_local.py`（`build_run_trace()` / `save_run_trace()` / `format_trace_summary()`）打通了全链路观测。\n\n### 每次运行自动落盘的核心字段（`.cache/traces/*.json`）\n| 维度 | 记录字段 | 排障用途 |\n|---|---|---|\n| **整体会话** | `elapsed_sec`、`status`、`tool_history`、`evidence_count` | 排查 Agent 是否多走了弯路或陷入重复工具调用 |\n| **成本核算** | 按模型拆分的 `prompt_tokens` / `completion_tokens`、`cost_usd` | 量化每轮优化的 Token 投入产出比 |\n| **查重阶段耗时** | 本地检索耗时、在线检索耗时、精排耗时、对比耗时 | 识别端到端延迟瓶颈与 P95 长尾来源 |\n| **召回与错误明细** | `pdf_reparse_count`、Crossref/arXiv 各自候选数、`pool` 快照、`errors` 列表 | 区分“没进候选池（召回问题）”还是“进了池没排上（排序问题）” |\n\n### 使用方式\n- 命令行运行 `ask_local.py` 默认每次自动保存 JSON Trace 至 `.cache/traces/`；\n- 加上 `--trace` 参数可直接在终端打印精简摘要（各阶段耗时、工具轨迹、总 Token 与成本）。\n\n### 真实工程价值（实验 A 2 秒归因）\n实验 A 跑完 36 道跨学科盲测后，我们没有靠直觉乱改代码，而是写了一段 20 行只读脚本扫描 `runs_v2/*.json` 里的 `trace` 字段，**不到 2 秒就定量锁定**：\n- 全部 21 篇进入候选池的论文 **100% 排到了第 1（21/21）**；\n- 全部 15 篇开放域未命中 **100% 都是 `in_pool = False`**，且精确列出哪 4 题（`G11/G24/G31/G32`）触发了 Crossref `429`、哪些触发了 arXiv `ReadTimeout`。",
+      "tags": [
+        "Trace",
+        "可观测性",
+        "排障闭环"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-ov-13",
+      "category": "project2",
+      "section": "overview",
+      "title": "13. 评测体系设计、48 项单测与透明 Error Analysis",
+      "question": "项目怎么证明优化真实有效而不是过拟合测试集？剩下的失败案例具体卡在哪里？",
+      "answer": "### 三层验证金字塔\n| 验证层级 | 实现位置 | 覆盖范围与结果 |\n|---|---|---|\n| **1. 单元测试（48 项）** | `tests/` 下 5 套 `unittest` 文件 | 查重逻辑(22) + 入库/429降级/Tantivy删库(4) + arXiv(3) + MCP(11) + 链接解析(8)，**48/48 全通过** |\n| **2. 规模扩展压测（实验 B）** | `evals/generalization_eval/bench_scale.py` | 16 / 50 / 80 篇 PDF 对比旧 `pypdf` 全扫与新索引复用，**17.9×～22.5× 加速**，Top-5 升至 **9/10** |\n| **3. 跨学科盲测消融（实验 A）** | `evals/generalization_eval/run_ablation.py` | 36 题隐藏标题盲测，同一脚本精准切换 `v0_baseline` vs `v2_current` |\n| **4. 链路 1 本地问答实测（实验 C）** | `evals/local_qa_eval/run_eval.py` | 8 题实测（5 库内事实 + 3 拒答防幻觉）：路由 **8/8**、事实 **5/5**、页码引用 **5/5**、拒答 **3/3**，均耗时 **24.52s** |\n\n### 防泄露盲测集构建规范（`build_dataset.py`）\n- **严格隔离诊断集**：开发排错用的早期案例不进入最终评测；36 题全部全新采样（10 篇本地未见论文 + 26 篇 OpenAlex 2024–2025 四大学科论文：CV 7 / NLP 7 / 生医 6 / 物材 6）。\n- **零泄露校验与人工清洗**：脚本自动校验中文题目中严禁出现原论文标题、作者或模型缩写；采样后人工复核并剔除了 4 篇混入的 Review 综述，全部替换为原创方法论文。\n\n### 诚实透明的 Error Analysis（误差归因）\n实验 A 中 `v2_current` 整体 Top-1 为 **58.3%（21/36）**（本地 **100% 10/10**，开放全网 **42.3% 11/26**，相对旧基线 7.7% 提升 **5.5×**）。针对未命中的 15 篇全网题与 5 篇本地 `待核实`，逐条日志归因如下：\n\n1. **15/15 全网未命中全部卡在召回源头（`in_pool = False`），精排转化率 100%（21/21）**：\n   - *数据源天然盲区*：Crossref `query.title` 只检索约 10 个词的标题、**不搜摘要**；而 *Nature BME*、*JACS*、*Nano Letters* 等非 CS 顶刊不在 arXiv，导致只给摘要机制描述时源头召回不到。\n   - *评测并发限流*：评测脚本开 `--concurrency 3` 批量压测，多数未命中触发了 arXiv `429/ReadTimeout`，其中 4 题连 Crossref 也撞了 `429`。\n2. **5 篇本地 Top-1 命中标 `待核实`**：消融脚本使用 DeepSeek 非思考模式处理 ~39k Token 长上下文，偶发微调原句标点或漏字，被严格子串护栏刻意拦截（零幻觉优先）。\n3. **实验 C 原生问答 Token 洞察**：8 题本地精读问答平均消耗 **65,797 Token**（因原生 Map-Reduce 每轮并发总结 10 个 5000 字符大块，且 `L02` 触发 4 轮 `gather_evidence`），后续可通过调小 `chunk_chars`（如 `2500`）与限制最大证据收集轮次压降成本。",
+      "tags": [
+        "评测体系",
+        "消融实验",
+        "Error Analysis",
+        "48项单测"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-12-01"
+    },
+    {
+      "id": "p2-ov-14",
+      "category": "project2",
+      "section": "overview",
+      "title": "14. 源码阅读路线、项目局限与面试表达边界",
+      "question": "面试前 15 分钟该按什么顺序复盘源码？这个项目有哪些必须诚实承认的局限和表达红线？",
+      "answer": "### 面试前 15 分钟源码速查路线\n按“入口 → 查重主链 → 入库容错 → 评测证据”四步过一遍即可彻底胸有成竹：\n1. **`ask_local.py`**：看 `make_settings()`（DeepSeek 关闭 thinking、百炼 1024 维配置、工具白名单、系统路由提示词）与 `build_run_trace()`。\n2. **`src/paperqa/sources/ideas.py`**：重点看 `indexed_local_passages()`（向量+IDF+MMR+门控）、`public_abstract()`（三级摘要+标题一致性防错配）、`extract_pdf_references()`、`compare()`/`render()`（逐字核验与归属降级）。\n3. **`src/paperqa/agents/search.py` & `clients/client_models.py`**：回顾 `source_hashes.json` 四态增量同步，以及亲手修掉的 4 个 PaperQA2 上游源码 Bug。\n4. **`evals/generalization_eval/REPORT.md` & `BENCH_SCALE.md` & `evals/local_qa_eval/REPORT.md`**：记准核心数字（本地 100%、全网 7.7%→42.3%/5.5×、CV 71.4%、转化率 100%、80 篇 18.3× 加速、增量同步 0.51s、48 项单测；实验 C 本地问答路由/事实/页码/拒答全 100%）。\n\n### 必须坦诚承认的项目局限\n| 维度 | 当前真实局限 | 清晰演进方案 |\n|---|---|---|\n| **在线召回天花板** | 仅接 Crossref（标题检索）+ arXiv，非 CS 顶刊摘要机制易漏召回 | 补入 **OpenAlex 摘要级全文检索**作为第 3 路来源 + 令牌桶限流 |\n| **Token 成本上升** | 实验 A 平均 Token 从 8,671 增至 28,638（约 3.3×） | 初筛改用轻量模型或 **BGE-Reranker**；本地高置信命中时动态早停 |\n| **复杂 PDF 解析** | 当前 `pypdf` 纯文本模式对复杂公式、跨栏表格解析有限 | 升级为异步解析管线接入 **MinerU / Docling** |\n| **单机架构限制** | 单机 Tantivy + 本地序列化文件，尚不支持多租户并发 | 拆分为 **ES/OpenSearch + Qdrant/Milvus + Celery** 多租户服务 |\n| **测试环境说明** | `.venv` 未装 `pytest`，48 项自动化测试全部通过 Python 标准库 `unittest` 运行；当前目录未初始化 Git 仓库 | 可随时补齐 `pytest` 兼容与 Git 规范提交记录 |\n\n### 面试表达红线（避免被资深面试官打假）\n- **不夸大归属**：明确说明 `aviary` 多步工具循环、`paper_search`/`gather_evidence` 骨架和 `SearchIndex` 基础结构来自开源 PaperQA2；重点讲清**你自己重构和自研的查重子系统、4 个上游源码 Bug 修复与科学消融闭环**。\n- **不虚报准确率**：绝不把开放全网盲测包装成“90%+”，直接按**本地 100% / 全网 7.7%→42.3% (5.5×) / 候选池转化率 100%** 分层汇报并主动讲 Error Analysis，反而最能赢得大厂面试官信任。",
+      "tags": [
+        "源码阅读",
+        "项目局限",
+        "面试边界"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-12-01"
+    },
+    {
+      "id": "p2-iv-09",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q9：项目中「本地文献问答」和「科研点子查重」两条 RAG 链路有什么本质区别？",
+      "question": "面试官问：PaperQA2 本身就能做文献 RAG 问答，为什么查重不能直接复用原版问答链路，而要专门自研一套 `compare_idea` 链路？",
+      "answer": "**回答思路（先用一句话切分定位，再点出直接复用的 4 个致命坑，最后串起 4 步自研闭环）**：\n\n### 1. 一句话定位差异\n- **链路 A（原版问答流 `paper_search → gather_evidence → gen_answer`）** 是 **“读已知的书，答具体的题”**（Map-Reduce 架构：Tantivy 粗召回 8 篇 → MMR 选 10 段 → `summary_llm` 并发打 0–10 分浓缩摘要 → 带页码作答）。\n- **链路 B（自研查重流 `compare_idea`）** 是 **“拿脑子里刚想出的中文新点子，查本地+全网有没有人做过”**。\n\n### 2. 直接拿链路 A 做查重会踩的 4 个大坑\n1. **中英术语鸿沟 + 本地视野受限**：用户输入中文大白话，英文顶会用专业术语，且本地 `papers/` 只有几十篇，漏掉上个月刚发在 arXiv/期刊上的新论文就等于白查。\n2. **线上元数据缺摘要**：Crossref 搜出来的大量论文只有标题没摘要，光看标题根本判断不了核心机制是否撞车。\n3. **综述引用张冠李戴（最致命）**：本地论文 A 在 Related Work 里写了一句 `\"Following Vision Mamba [54], we...\"` 或文末参考文献带了相关标题，普通 RAG 看到词全对上了就会误判“论文 A 已经做过了”。\n4. **长上下文引文改写幻觉**：模型为了支撑结论容易顺手改写甚至编造英文“原句”。\n\n### 3. 自研 `compare_idea` 的 4 步针对性解法\n1. **四要素宽/窄拆解**：拆为 `Task / Method / Mechanism / Benefit`，生成 1 条宽查询保召回 + 2–4 条同义窄查询狙击机制；\n2. **本地+全网并发召回**：左路复用本地预计算向量做 `0.78 向量 + 0.22 语料级 IDF` 混合检索（截断 References、给 `we propose` 加分）；右路并发查 Crossref + arXiv，经 LLM 精筛 Top-12 后走 `Europe PMC → OpenAlex` 三级回填缺失摘要；\n3. **结构化审稿对比**：强制输出重合定级、`evidence_role` 证据角色及连续原文子串 `quote`；\n4. **Python 确定性护栏收口**：`snippet in 原文` 逐字核验 + 非原创角色强制降级为 `主题相关` + 自动翻 PDF 末尾 6 页把 `[54]` 溯源回真正原作者。",
+      "tags": [
+        "双链路对比",
+        "架构设计",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-10",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q10：为什么要同时用百炼向量模型和 DeepSeek？1024 维是怎么来的？",
+      "question": "面试官问：为什么项目里配了两个模型？只用 DeepSeek 不行吗？随便一句短话（比如“好的。”）算出来也是 1024 维吗？",
+      "answer": "### 1. 两个模型的明确分工\n- **阿里云百炼 `text-embedding-v4`（向量模型）**：负责**“大海捞针找段落”**——不生成对话，只把中英文文本映射成 1024 维语义坐标。\n- **DeepSeek（生成大模型）**：负责**“拆解意图、精读证据与撰写对比报告”**。\n\n### 2. 为什么不能只用 DeepSeek？（三大核心原因）\n1. **单靠关键词搜不懂跨语言与同义词**：中文“高光谱自适应扫描步长”与英文 `hyperspectral dynamic scan stride` 字面零重合，必须靠跨语言 Embedding 在语义空间对齐。\n2. **全量喂给 LLM 既超长漏读又太慢太贵**：80 篇 PDF 上百万字远超有效注意力窗口（会产生“大海捞针”中间迷失效应）；而 PDF 入库时只算 1 次向量落盘缓存，查询时仅调 1 次百炼接口 + 本地 `Numpy` 矩阵点积，零点几秒即可筛出最核心的几段喂给 DeepSeek（实测 80 篇本地检索仅 **3.23s**）。\n3. **工程现实**：DeepSeek 官方 API 不提供 Embedding 向量端点，因此选用中文/跨语言表现优秀且兼容 OpenAI 接口的百炼 `text-embedding-v4` 组合使用。\n\n### 3. 关于「1024 维」的底层细节追问\n- **谁决定的**：`text-embedding-v4` 模型默认输出维度即为 **1024 维**（也支持 MRL 可变维度，`ask_local.py` 采用默认 1024 维，`ideas.py` 中严格校验查询向量与文档向量维度一致 `v.shape[0] == query_vecs.shape[1]`）。\n- **一句“好的。”也是 1024 维吗**：**是的**。只要不超过模型单条输入上限（8192 Token），无论输入 1 个字还是 5000 字符的段落，模型都会在同一个 1024 维特征空间里给出完整的 1024 个浮点数坐标——只有把短查询和长段落统一成相同维度，才能做向量点积计算余弦相似度。",
+      "tags": [
+        "Embedding",
+        "双模型架构",
+        "基础必问"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-11",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q11：PDF 分块为什么不按句号切？Chunk Size 设大设小怎么权衡？",
+      "question": "面试官问：你们对学术 PDF 是怎么切分 Chunk 的？为什么不按句子切？如果调小 `chunk_chars` 会不会和旧缓存冲突？",
+      "answer": "### 1. 为什么学术 PDF 绝不能按句号切分？\n- **语义残缺（代词指代丢失）**：如果按句号切成单句，像 `\"Its OA reaches 99.1% on Indian Pines.\"` 脱离前文后完全不知道 `It` 指代哪个模型，向量语义严重失真。\n- **学术排版句点干扰**：论文里充斥着 `et al.`、`Fig. 1`、`Eq. (3.2)`、`p < 0.05` 等缩写与小数点，按句点切分会把正常句子切得支离破碎。\n\n### 2. 本项目的滑动窗口切分与缓存隔离机制\n- **固定窗口 + 重叠保护**：`readers.py` 的 `chunk_pdf()` 默认采用 `chunk_chars = 5000`、`overlap = 250`（约 5% 重叠），并自动把物理页码区间写入分块名（如 `pages 3-4`）。即使第 5000 个字符恰好劈断一句话，该句也会完整保留在下一块开头的 250 字符重叠区中。\n- **调参零冲突隔离**：在 `ask_local.py` 的 `parsing.reader_config` 中可随时调小（如改为 `2500 / 250`）。`settings.py: get_index_name()` 会自动将 `chunk_chars`、`overlap`、Embedding 模型名拼入哈希生成独立目录 `pqa_index_<hash>`，新旧参数缓存天然隔离、互不覆盖。\n\n### 3. Chunk Size 调大 vs 调小的工程权衡\n- **调小（如 `2000~3000` 字符，约大半页英文）**：单块主题更聚焦，向量不会被相邻无关小节“平均稀释”，检索单一公式或细节机制更敏感；代价是分块总数增加、首次入库 Embedding 请求变多。\n- **调大（如默认 `5000` 字符，约 1.5 页英文）**：能把完整的公式推导或跨段实验对比装在同一块内，利于后续 `summary_llm` 理解完整上下文；但不宜无限放大，且切得过碎（`<800` 字符）会导致前因后果断裂。",
+      "tags": [
+        "Chunking",
+        "调参权衡",
+        "缓存隔离"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-12",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q12：混合检索里关键词会拖慢速度吗？`0.78 : 0.22` 权重和 `0.38` 门控是拍脑袋定的吗？",
+      "question": "面试官追问：你在 `ideas.py` 里写了 `0.78 * vec_sim + 0.22 * lex_norm` 和 `0.38 / 0.25` 门控，这些超参数是怎么定出来的？加词法匹配会不会变慢？",
+      "answer": "### 1. 澄清速度误区：词法匹配毫秒级，真正耗时在在线查询 Embedding\n- 加词法匹配**完全不会拖慢速度**：Tantivy 倒排检索与内存 Python `set` 词项交集在百篇规模下耗时均在 **`1~5ms`** 以内；反而是向量检索需要先发一次 HTTP 请求调百炼接口编码用户查询（约 **`200~500ms`**）。\n- 引入混合检索的核心目的是**互补召回盲区**：向量解决中英跨语言和同义改写，词法解决生僻模型缩写（如 `MambaHSI`、`Cas12a`）的精准锚定。\n\n### 2. 为什么权重定为 `0.78 : 0.22`（外加 `+0.04 / -0.05` 结构偏置）？\n这组经验超参数遵循**“语义保召回、词法做决胜、结构去噪声”**的三层设计：\n1. **主力 vs 决胜（`0.78` vs `0.22`）**：用户输入中文想法而论文是英文，字面不一致是常态，因此给跨语言向量 **78%** 主权重确保不漏检；给语料级 IDF 词法 **22%** 辅权重，在多篇同领域论文向量分接近时，把精确命中核心机制词的那篇顶到第 1。\n2. **学术结构启发式偏置**：正则匹配到 `we propose / our method / 本文提出` 奖励 **`+0.04`**（倾向作者原创段落），密集出现 `et al. / [1]` 达 4 次以上扣减 **`-0.05`**（压低 Related Work 综述段）。\n\n### 3. 为什么门控写成 `vec_max < 0.38 and lex_norm < 0.25`？\n- **防“矮子里拔将军”**：不加门控时，拿生物/材料问题查本地遥感库仍会硬凑 Top-5 遥感论文。\n- **为什么用 `and`**：只要语义达标（`>=0.38`）**或**词法达标（`>=0.25`）任一成立就放行，只有**双双不及格**才丢弃，兼顾高召回与防污染。\n- **分布校准依据**：实测百炼 `text-embedding-v4` 在跨学科无关文档上的余弦分集中在 `0.20~0.35`，真正相关的跨语言段落通常在 `0.42+`；定在 `0.38` 使 19 道跨领域盲测题达到了 **94.7%（18/19）零本地误报**。",
+      "tags": [
+        "混合检索",
+        "超参数设计",
+        "门控机制",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-13",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q13：怎么举例说明「语料级 IDF」比普通关键词匹配强在哪？",
+      "question": "面试官问：如果本地只有几十篇论文，直接算查询词命中比例不就行了，为什么要单独算一遍语料级 IDF？",
+      "answer": "**回答策略：直接抛一个本地遥感库的反例算分，1 分钟最有说服力！**\n\n### 1. 普通等权词频匹配的致命反例\n用户的本地 `papers/` 文件夹往往高度聚焦在同一个细分方向（例如存了 **80 篇高光谱图像分类论文**）。\n假设英文查询词为 4 个词：`hyperspectral image classification wavelet`（核心想找**小波变换 `wavelet`**）：\n- 若按普通等权匹配（每词 1 分）：一篇完全没用小波的普通高光谱论文，光靠 `hyperspectral / image / classification` 这 3 个领域通用词就能拿 **`3/4 = 75%`** 高分；而真正提出小波机制、但恰好把高光谱简写为 `HSI` 的目标论文只拿 **`1/4 = 25%`** 被挤出前排。\n\n### 2. 语料级 IDF 如何自动翻盘（`ideas.py`）\n我们在检索时先扫描整个本地索引库统计每个查询词出现的文档数 `doc_freq[w]`，按平滑公式计算权重：\n`IDF(w) = 1.0 + ln((1 + n_docs) / (1 + doc_freq[w]))`\n- 80 篇里篇篇都有的领域背景词 `hyperspectral`：`1.0 + ln(81/81) = 1.0 分`；\n- 80 篇里仅 1 篇出现的机制特征词 `wavelet`：`1.0 + ln(81/2) ≈ 4.7 分`（权重拉大近 **5 倍**）；\n- 重新归一化后，只中 3 个背景词的普通论文得分从 `75%` 压低至 **`39%`**，而命中 `wavelet` 的核心论文跃升至 **`74%`** 稳拿第 1。\n\n### 3. 工程优势：零配置跨学科自适应\n相比写死停用词表，语料级 IDF 完全根据当前 `papers/` 目录动态计算——换到生物医学库或材料科学库时，会自动压低该领域的高频大路货词，无需任何人工规则维护。",
+      "tags": [
+        "IDF",
+        "算法直觉",
+        "高分案例"
+      ],
+      "status": "review",
+      "starred": false,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-14",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q14：细抠源码：归属降级护栏和 PDF `[N]` 参考文献溯源是怎么用代码实现的？",
+      "question": "面试官深挖：你说没有调大模型就实现了归属降级拦截和 PDF 文末 `[54]` 参考文献溯源，Python 代码具体是怎么写的？",
+      "answer": "### 一、`evidence_role` 归属降级（防“心口不一”的 7 行硬拦截）\n1. **Prompt 侧强制贴角色标签**：在 `ideas.py: compare()` 中，除要求输出 `status` 外，强制模型从 4 个枚举中选择 `evidence_role`：`own_mechanism`（本文原创）、`adopted_prior_work`（沿用前人，如 `Following X [54]`）、`ablation_or_baseline`（消融/基线）、`shared_topic_only`。\n2. **Python 侧一票否决**：实战发现模型有时会诚实标出 `adopted_prior_work`，却仍把 `status` 写成 `方法重合`。因此在 `render()` 中用纯代码覆写：\n```python\nif (\n    role in (\"ablation_or_baseline\", \"adopted_prior_work\", \"shared_topic_only\")\n    and status in (\"方法重合\", \"部分重合\")\n):\n    status = \"主题相关\"\n```\n只要不是作者原创机制，代码 100% 强制降级为 `主题相关`，彻底杜绝张冠李戴。\n\n### 二、本地 PDF `[N]` 参考文献毫秒级溯源（纯 `pypdf` + 正则三步法）\n完全不消耗 LLM Token，分三步在本地完成：\n1. **抠取合法引用号（`cited_numbers_in_text`）**：用正则抓方括号数字（兼容 `[54]` 与 `[12, 54]`），并限定 **`1 <= val <= 300`**，防止把年份 `[2024]` 误当成文献编号。\n2. **只读 PDF 倒数 6 页并切分（`extract_pdf_references`）**：参考文献必在文末，直接取 `max(0, total - 6)` 到末页，还原跨行断词 `-\n` 与字体连字后，按 `REFERENCES / 参考文献` 切出纯参考文献区 `ref_zone`。\n3. **正向先行断言精准切条 + 剥离顶会页码回链**：匹配 `[54]` 或 `54.` 起点，利用正则 Lookahead 在遇到下一个编号 `[55]` 或 `Appendix / ACKNOWLEDGMENT` 时精准停刀；最后用正则剪掉 CVPR/ICCV 特有的末尾正文页码回链（如 `. 1, 2, 3, 5`）。\n\n### 三、前后双时机联动\n- **对比前（`retrieve` 末尾）**：提前解析候选段落中的 `[N]` 注入 `cited_refs` 喂给对比模型，让模型在分析时就能直接点出原作者论文名；\n- **渲染时（`render`）**：专门针对最终选中的 `quote` 原句提取 `[N]`，在报告底部生成 `文内引用溯源：[54] Lianghui Zhu ... Vision Mamba (ICML, 2024)`。",
+      "tags": [
+        "源码细节",
+        "反幻觉护栏",
+        "正则解析",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27"
+    },
+    {
+      "id": "p2-iv-15",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q15：MMR 和语料级 IDF 都在“打击重复”，它俩是什么关系？怎么配合的？",
+      "question": "面试官追问：我看你既用了语料级 IDF 又用了 MMR，它们听起来都在压低重复内容，是一左一右并列关系吗？",
+      "answer": "**回答核心：肯定二者的思想共性，但明确指出它们是「前后两棒接力」而非「左右并列」**\n\n### 1. 思想共性\n二者的精神内核一致——都在**抑制冗余/高频低信息量内容，把权重和上下文配额留给稀缺高价值信息**。\n\n### 2. 本质区别：作用粒度与出场时机完全不同\n```text\n【第一棒：个人能力考官（算单段相关性）】                 【第二棒：组队教练（去重挑阵容）】\n  左手：余弦向量相似度 (78%) ──┐\n                               ├──► 算出每段综合分 score ──► MMR (λ=0.78) 挑最多 4 段 ──► 喂给对比模型\n  右手：语料级 IDF 词法 (22%) ─┘\n```\n1. **真正左右并列配对的是「余弦向量」与「语料级 IDF」**：它俩同时在第一棒出场，IDF 管的是**单个单词**稀不稀缺（压低 `hyperspectral` 这种全库通用词，抬高 `wavelet` 这种机制词），合伙算出每个独立分块与问题的相关性得分 `score`。\n2. **MMR 在第二棒（打完分之后）出场**：它管的是**即将入选的几个段落之间**撞没撞衫。论文常在摘要、引言结尾、结论开头复述同一句总结套话；MMR 按 `0.78 × 相关性 - 0.22 × 与已选段落最大相似度` 迭代挑选，把复读机段落罚下去，让分略低但内容互补的方法公式段、实验表格段入选。\n3. **解耦细节**：在 `ideas.py` 的 `_mmr_select_chunks()` 中，有向量时用向量点积算段落间冗余度，无向量降级时自动切为词项集合重合度（Jaccard）算冗余度。",
+      "tags": [
+        "MMR",
+        "IDF",
+        "概念辨析",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-iv-16",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q16：深挖 MCP：都在本机跑为什么不直接 `import` 函数？`stdio` 子进程有哪些实战坑？",
+      "question": "面试官拷打：`crossref_server.py` 就在你本地目录里，直接 `import search_works` 调异步函数不是更快吗？搞一层 `stdio` MCP 子进程是不是过度设计？踩过什么坑？",
+      "answer": "### 一、为什么拆成独立 MCP Server 而不是直接 `import`？（三点工程考量）\n1. **跨 Agent 宿主即插即用复用**：将 Crossref 检索 + CCF-A 第七版主会核验 + 2025 JIF 影响因子硬过滤封装为标准 `crossref-discovery` MCP Server 后，与 PaperQA2 彻底解耦——**零改一行代码**即可直接挂载到 Cursor、Claude Desktop 或其他 LangGraph 项目中复用。\n2. **进程级故障隔离与超时兜底**：外部学术接口偶发网络挂死，独立子进程配合客户端 `asyncio.timeout(45)` 可随时中断回收，绝不污染或阻塞主 Agent 内存状态。\n3. **坦诚评估冷启动开销并做会话复用优化**：每次 `stdio` 冷启动 Python 子进程并完成 `initialize` 握手约有 **`100~300ms`** 开销。因此在 `discovery.py: crossref_search(requests: list[dict])` 中，我们**没有每搜一词就起一次进程**，而是将一轮查重的 4 条查询打包，在**同一次子进程会话里复用同一个 `ClientSession` 连续发 4 次 `call_tool`**（单条报错独立捕获在 `result.isError` 中不中断其余查询），均摊后开销占比不足端到端耗时的 1%；若上高并发服务端可平滑切为常驻 `Streamable HTTP` 模式。\n\n### 二、为什么不把 `search_works` 直接裸露给大模型，而在 `tools.py` 里包一层？\n因为**原子数据接口 ≠ 适合 LLM 直接调用的业务粒度**：LLM 经常算错“近三年”的起止年份，我们在宿主编排工具 `DiscoverPapers` / `CompareIdea` 中用确定性代码 `requested_bounds()` 强制校准年份与篇数上限、比对本地库文件并联动 arXiv 与三级摘要回填，底层 MCP Server 专注做纯净、无状态、只读的题录查询（配有 11 项离线 Mock 单测）。\n\n### 三、`stdio` 模式踩过的两个真实代码坑\n1. **严禁污染 `stdout` 管道**：`stdio` 模式下子进程的 `stdout` 就是 JSON-RPC 报文总线，任何调试 `print()` 都会破坏 JSON 格式导致客户端解析崩溃，所有日志必须走 `stderr`。\n2. **包导入与顶层脚本双模式兼容**（`crossref_server.py` 第 11–16 行）：单元测试 `import paperqa.sources.crossref_server` 时 `__package__` 非空需用相对导入 `from .ccf import ...`；而 `stdio_client` 用 `python -B crossref_server.py` 作为顶层脚本启动时 `__package__` 为空，必须写 `if __package__:` 双分支兼容，否则线上子进程启动即报 `ImportError`。",
+      "tags": [
+        "MCP",
+        "面试拷打",
+        "stdio",
+        "架构权衡",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-iv-17",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q17：宽/窄双路检索是“先用宽查询搜、再用窄查询二次过滤”吗？为什么？",
+      "question": "面试官追问：你提到的 `broad_query` 和 `queries` 宽窄双路查询，是先拿宽查询搜出一批结果，再用窄查询在里面做二次筛选吗？",
+      "answer": "**回答核心：不是“先宽后窄串行过滤”，而是“两张网同时出击合进同一候选池（取并集），最后由大模型做统一精筛”！**\n\n### 1. 为什么串行“先宽后窄”在学术检索里会翻车？（两个死穴）\n1. **宽查询 Top-30 截断漏检**：像 `\"hyperspectral Mamba\"` 这种宽查询全网有几百篇结果，但 Crossref 单次只取前 30 篇。真正撞车的最新方法论文可能排在第 80 名，第一轮宽查询根本捞不进来——必须靠带具体机制词（如 `adaptive scan stride`）的**窄查询同步出击**，直接把它狙击进前几名。\n2. **窄查询死筛误杀同义造词**：学术论文常给同一机制造不同新词（如标题不写 `stride` 而写 `Dynamic Token Skipping`）。若用窄查询做硬过滤会直接搜出 0 条；此时全靠**宽查询保底捞入池中**。\n\n### 2. 本项目的真实执行流（撒网靠互补，过筛靠模型）\n- 在 `tools.py` 中把 1 条 `broad_query` 与 2–3 条 `queries` 拼成最多 4 条检索词列表，**并行发送**给 Crossref 和 arXiv；\n- 在 `ideas.py: rank_online()` 中将所有检索结果**取并集合并去重**（同时被多条查询命中的论文会累加排名奖励 `0.5 / (pos + 1)`）；\n- 最后在 `select_online()` 中由 **DeepSeek 通读合并池的标题与摘要充当真正的“小筛子”**，语义精筛出最相关的 12 篇。实验 A 证明该策略使开放全网盲测 Top-1 从 **7.7% 提升至 42.3%（5.5×）**。",
+      "tags": [
+        "Query改写",
+        "宽窄互补",
+        "检索设计",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-iv-18",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q18：项目里的 4 个外部学术数据源全都走了 MCP 吗？三级摘要回填写在哪、何时触发？",
+      "question": "面试官核实细节：你们接了 Crossref、arXiv、Europe PMC、OpenAlex 四个学术源，都是做成 MCP Server 调的吗？三级摘要回填在什么时机跑？",
+      "answer": "**回答策略：边界交代得越精确，面试官越相信代码是你亲手写的！**\n\n### 1. 四个数据源的真实接入方式（1 个 MCP + 3 个直接异步 HTTP）\n- **唯一走 MCP `stdio` 子进程的只有 `Crossref`**（`src/paperqa/sources/crossref_server.py`），因为它承载了通用的 DOI/题录检索、CCF-A 第七版主会核验与 2025 JIF 影响因子硬过滤，适合作为跨 Agent 复用的独立工具服务。\n- **`arXiv`（`arxiv_search.py`）、`Europe PMC` 与 `OpenAlex`（`ideas.py`）** 均是在主进程查重管线内直接使用 `httpx.AsyncClient` 异步并发调用的。\n\n### 2. 代码位置边界：`compare_idea` 专属，`discover_papers` 不调\n- 普通找文工具 `discover_papers` 只需返回符合年份/CCF-A/JIF 的标题与链接，**不触发**摘要回填；\n- 三级摘要回填专门实现在查重引擎 `src/paperqa/sources/ideas.py` 的 `public_abstract()` 中。\n\n### 3. 按需触发时机与三级兜底防错配设计\n1. **先精筛再按需回填（防限流提速）**：初搜合并几十篇候选后，先由 `select_online()` 选出 Top-12，**仅对这 12 篇中缺失摘要且不在本地库的少数几篇**并发触发回填（连接池限制 `max_connections=3`）。\n2. **三级串行闯关**：`① Europe PMC (按 DOI)` → `② OpenAlex (按 DOI 拉取并由 decode_openalex_abstract 解码倒排摘要)` → `③ OpenAlex (改按精确标题检索同名预印本/公开版摘要，解决正式会议 DOI 因版权未录摘要的盲区)`。\n3. **DOI-标题一致性校验**：第 1、2 关强制比对返回记录与目标论文的归一化标题，成功拦截过 CVPRW 错误 DOI 导致的摘要串台。",
+      "tags": [
+        "多源检索",
+        "三级摘要回填",
+        "架构边界",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-iv-19",
+      "category": "project2",
+      "section": "interview",
+      "title": "模拟真题 1：80 篇 PDF 从 59.18s 降到 3.23s，慢在哪、怎么计时、测的是哪一段？",
+      "question": "80 篇 PDF 的查询从 59.18 秒降到 3.23 秒，原方案慢在哪一步？你如何定位瓶颈、如何计时？是否包含首次建索引？哪一步省时最多？",
+      "answer": "### 一、先扣准“本地查新”测的是哪一段\n一次完整查新包含三条链路：本地检索自己电脑 `papers/` 里的 PDF、并行联网查 Crossref/arXiv、最后交给大模型对比写报告。**59.18 秒降到 3.23 秒测的是“在本地 80 篇 PDF 里做 RAG 检索、找出 Top-5 论文和证据段”这一步单独的耗时**，不包含首次建索引、联网等待和最后大模型生成对比报告的时间。\n\n### 二、原方案慢在哪与怎么计时\n- **原方案慢在哪**：旧版 `local_passages` 每次查询都要遍历整个目录，用 `pypdf` 逐个打开 80 篇 PDF 逐页抽文本、滑窗切段再算词频，瓶颈是每次都在重复做 CPU 密集的 PDF 解析。\n- **计时方法与起止点**：在 `evals/generalization_eval/bench_scale.py` 中用 `time.perf_counter()` 对比 16、50、80 篇真实 PDF 下的热查询耗时。首次建索引和无变更增量同步单独测，80 篇无变更同步耗时 0.51 秒。80 篇规模下，旧方案从调用 `local_passages` 到返回 Top-5 实测 3 次全量无缓存解析取均值 59.18 秒；新方案预热 1 次后，从调用 `indexed_local_passages` 到返回 Top-5 实测全部 10 条查询取均值 3.23 秒。\n\n### 三、哪一步省时最多与诚实边界\n- **省时最多**：把每次查询对 80 篇 PDF 的逐页 `pypdf` 文本解析降到了 **0 次**。\n- **诚实说明**：压测脚本记录的是旧方案与新方案各自的端到端本地检索耗时，目前没有把 3.23 秒内部拆出“百炼网络请求、磁盘反序列化、内存打分与 MMR”各自的单项占比，面试追问时如实说明即可。",
+      "tags": [
+        "模拟面试真题",
+        "18.3倍提速",
+        "压测计时",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-iv-20",
+      "category": "project2",
+      "section": "interview",
+      "title": "模拟真题 2：新方案少做了什么？还要遍历目录、解析 PDF 或重建索引吗？",
+      "question": "新方案具体少做了什么？还需要遍历目录、解析 PDF 或重新构建索引吗？一次查询实际复用了哪些东西？",
+      "answer": "### 一、少做了什么\n对已入库的 80 篇 PDF，不再在查询时逐页 `pypdf` 抽取文本，不再重新分块，也不再重新计算文档分块的 1024 维向量。\n\n### 二、直接回答三个“是否”\n1. **是否遍历目录**：仍会轻量扫一次目录文件名列表，核对有没有未入库或历史失败的漏网 PDF，但只看路径不读 PDF 内容。\n2. **是否解析 PDF**：对已入库文件是 **0 次解析**；只有检测到漏网未入库文件时，才对那几个单文件走 `pypdf` 兜底。\n3. **是否重建索引**：查询阶段默认 `build_index=False`，**不会重建索引**；增量同步由 `source_hashes.json` 按 MD5 控制，80 篇无变更仅 0.51 秒。\n\n### 三、一次查询复用了什么，现场仍做什么\n- **复用三样东西**：已落盘的 `Docs` 分块文本、入库时百炼预计算好的 1024 维分块向量、以及 Tantivy 倒排索引。\n- **3.23 秒里现场仍做五步**：查一次 Tantivy 算轻量加分、发 1 次百炼请求将当前用户想法和英文查询词转为 1024 维查询向量、反序列化加载 80 篇缓存分块、内存完成连字清洗与参考文献区裁剪、再计算语料动态 IDF、矩阵点积余弦相似度、跨领域门控以及每篇内的 MMR 选段。\n- **主动加分洞察**：因为现场还要逐篇反序列化加载，16、50、80 篇耗时从 1.00 秒涨到 2.46 秒和 3.23 秒；若后续扩到上千篇，应改为先由 Tantivy 或独立向量库粗召回 Top-K 篇再按需加载。",
+      "tags": [
+        "模拟面试真题",
+        "向量复用",
+        "索引机制",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-iv-21",
+      "category": "project2",
+      "section": "interview",
+      "title": "模拟真题 3：最有把握的设计 & 用真实案例讲完 compare 全链路",
+      "question": "这个项目里你最有把握的设计是什么？用户提交中文科研想法后，`compare` 工作流怎样调用工具、检索论文并给出结论？",
+      "answer": "### 一、最有把握的两个核心设计\n1. **本地预计算向量复用混合检索**：解决重复解析慢和跨语言同义词漏检。\n2. **代码级原文逐字核验与归属降级护栏**：解决引文编造和把引用论文误判为原创方法。\n\n### 二、完整 `compare` 工作流\n1. 用户提出中文科研想法，Agent 调用 `compare_idea`，拆解四要素并构造 1 条宽查询与 2 到 4 条窄查询。\n2. `retrieve()` 用 `asyncio.gather` 并行跑三条路：本地 `indexed_local_passages` 返回 Top-5，线上并发查 Crossref 和 arXiv。\n3. 线上候选经 `rank_online` 合并去重后，由 `select_online` 让模型看标题摘要精筛 12 篇，与本地 5 篇合并去重成候选池；缺摘要的在线论文经 `public_abstract` 按 Europe PMC、OpenAlex DOI、OpenAlex 精确标题三级回填；本地证据段若含 `[N]` 则顺手解析 PDF 参考文献表。\n4. `compare()` 把用户原始中文想法、四要素和候选证据发给模型，返回最多 5 篇最相关论文的结论、证据角色与连续原句。\n5. `render()` 执行代码级护栏校验：非自提方法强制降级为主题相关，原句精确子串不匹配强制降级为待核实，末尾固定标注“判断范围限于本轮候选及所列证据”。\n\n### 三、必背真日志案例：G02 Mamba-Adaptor\n- **用户中文想法**：面向视觉识别的状态空间模型轻量适配器，在求解隐藏状态时用可学习位置选择做记忆增强缓解长程遗忘，并用多尺度空洞卷积增强空间建模和图像归纳偏置。\n- **命中第 1**：`Mamba-Adaptor: State Space Model Adaptor for Visual Recognition`，判定为 **方法重合**。\n- **重合点与原文证据**：`Adaptor-T` 对应可学习位置记忆增强，`Adaptor-S` 对应多尺度空洞卷积；通过精确子串核验的本地 PDF 第 1-2 页原句明确写到 `select a set of learnable locations as memory augmentations to ease long-range forgetting issues` 与 `multi-scale dilated convolutional kernels`。",
+      "tags": [
+        "模拟面试真题",
+        "compare流程",
+        "真实案例",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-iv-22",
+      "category": "project2",
+      "section": "interview",
+      "title": "模拟真题 4：本地与线上论文去重 & 第一作者姓氏消歧规则",
+      "question": "本地和线上查到同一篇论文时怎样去重？如果论文同名，如何使用第一作者姓氏决定合并还是分开？",
+      "answer": "### 答题提醒\n先明确说明这属于**候选论文合并去重**阶段，和后面判断“不同论文与用户方法是否重合”是两件不同的事。\n\n### 一、线上 Crossref 与 arXiv 双源合并（`rank_online`）\n- 优先按 DOI 或 arXiv 链接作为主键合并。\n- 当两条记录至少有一方带 `arxiv_id` 且归一化标题 `title_key` 完全一致时，调用 `authors_compatible()` 比对**第一作者姓氏**。\n- 姓氏提取由 `_author_surname()` 实现：将第一作者名转小写、去标点后取最后一个词。\n- **合并还是分开**：只要双方姓氏一致，或至少一方缺失作者信息，就合并为同一篇并汇总 DOI、arXiv 链接、摘要和两侧命中位次；**只要双方都有第一作者且姓氏不同，就判定为同名不同论文，分开保留**。\n\n### 二、线上精筛结果与本地 Top-5 合并（`retrieve`）\n- 拿精筛后的在线论文逐篇比对本地 Top-5，只要 DOI 相同或归一化标题 `title_key` 相同，就判定为同一篇。\n- 合并策略是**保留本地 PDF 更完整的分块证据**，同时把线上的 DOI、arXiv 链接和检索位次挂到这篇本地记录上，不重复入池。\n- **诚实细节**：目前第一作者姓氏消歧加在线上双源合并阶段，本地与线上合并当前按 DOI 和归一化标题比对，后续可直接复用 `authors_compatible` 补齐本地同名消歧。",
+      "tags": [
+        "模拟面试真题",
+        "论文去重",
+        "作者消歧"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-iv-23",
+      "category": "project2",
+      "section": "interview",
+      "title": "模拟真题 5：去重后怎么判断方法重合？选哪段原文支撑哪个判断？",
+      "question": "去重后有几篇不同论文，系统怎么判断其中某篇与用户的方法有重合？选哪段原文，具体支持哪个判断？",
+      "answer": "### 一、先切开答题对象\n开场直接说清：“候选论文合并去重后，才进入判断不同论文与用户想法是否方法重合的阶段。”\n\n### 二、选段与方法重合判定机制\n1. **选段来源**：本地论文已剥离参考文献区，按向量相似度加语料 IDF 打分并用 MMR 挑出最多 4 段互补正文，同时对含自提方法表述的段落加权、密集他引段落降权；线上论文提供摘要作为证据段。\n2. **分级判定标准**：`compare()` 把用户原始中文想法、四要素和各候选证据段传给模型，要求：`方法重合` 必须由原句证明论文**自己提出的核心机制**实现用户核心机制；`部分重合` 是共享子机制；消融删模块或沿用前人模块必须标为 `ablation_or_baseline` 或 `adopted_prior_work` 并定为 `主题相关`。\n3. **代码层双保险**：模型为每篇输出证据段编号 `passage` 和 12 到 350 字符连续原句 `quote`，再由 `render()` 做两道硬校验——角色不符强制降级为主题相关，原句不是精确子串强制降级为待核实。\n\n### 三、对比真案例落地\n- **方法重合**：`Mamba-Adaptor` 第 1-2 页原句同时包含 `Adaptor-T` 可学习位置记忆增强和 `Adaptor-S` 多尺度空洞卷积，直接支撑两项核心机制重合。\n- **部分重合**：排第 2 的胸片分类论文摘要里只用了多尺度空洞深度卷积，没有可学习位置记忆增强，因此被准确判为部分重合。\n- **未命中口径**：若本轮未命中，限定表述为“在本次检索范围内未发现”，绝不宣称全网绝对首创。",
+      "tags": [
+        "模拟面试真题",
+        "方法重合",
+        "原文证据",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-iv-24",
+      "category": "project2",
+      "section": "interview",
+      "title": "模拟真题 6：四要素怎么抽？会不会回看用户原话 vs 论文原文核验的区别",
+      "question": "中文科研想法拆成哪四个要素？其中“方法”由规则还是模型抽取？模型抽得过于笼统时，会不会回到用户原话核对？",
+      "answer": "### 一、四要素名称与抽取方式\n- 四个要素准确名称：`task` 任务、`method` 方法、`mechanism` 机制、`benefit` 预期收益。\n- 全部由 Agent 模型在调用 `compare_idea` 构造 `elements` 参数时抽取，不是规则抽取。\n\n### 二、模型抽得笼统时会不会回看用户原话\n- **如实回答**：代码层**没有**拿抽出来的“方法”再去回看用户原话做强核对。\n- **两层实际保障**：第一，系统提示词要求用户未提及项必须留空、严禁凭空捏造模型名；第二，**下游的 `select_online()` 精排和 `compare()` 深度对比都会把用户的原始完整中文想法原样传给模型**，四要素只是辅助线索，就算抽得偏笼统，最终对比仍能完整看到用户原话的每个细节。\n\n### 三、必须主动澄清的两个不同核验步骤\n面试时务必把核验对象说清，避免面试官误以为整个项目没有核验：\n- **前端抽四要素**：模型抽取，未做代码级回看用户原话校验。\n- **后端论文原文核验**：简历里写的原文级核验发生在 `render()` 输出阶段，**核验对象是论文原文**，检查模型输出的支撑引文能否在对应论文的分块或摘要里精确子串匹配，未通过一律降级为待核实。",
+      "tags": [
+        "模拟面试真题",
+        "四要素",
+        "核验边界",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p2-iv-26",
+      "category": "project2",
+      "section": "interview",
+      "title": "模拟真题 7：CNN+Transformer 查重全链路、5+12 合并池与缺摘要/来源透明区分",
+      "question": "问“有没有人把 CNN 和 Transformer 结合做高光谱分类”时，系统怎么查、合并池有多少篇？四要素怎么用于检索和对比？线上没摘要或只有摘要时怎么展示并区分本地/线上证据？",
+      "answer": "### 一、完整端到端流程（以“CNN+Transformer 高光谱分类”为例）\n1. **四要素拆解与宽/窄查询强制构造（`tools.py: CompareIdea`）**：\n   - Agent（DeepSeek 非思考模式）拆出 `task`（高光谱分类）、`method`（CNN+Transformer）、`mechanism`（结合方式）、`benefit`（未提及留空 `\"\"`）。\n   - **即使问题偏宽泛也强制构造宽+窄查询**（缺 `broad_query` 或 `queries < 2` 条直接 `ValueError`）：`broad_query` 取 `task + method`（≤5 词，如 `\"hyperspectral CNN Transformer\"`）保底；`queries`（2–3 条）变换同义词与领域术语（如 `hybrid`、`convolutional vision transformer fusion`、`spectral spatial`），去重取最多 4 条。\n2. **三路并行召回（`ideas.py: retrieve`）**：\n   - **本地路**：复用预计算 1024 维向量 + `0.78×向量 + 0.22×语料级IDF + 0.38/0.25 门控 + MMR(λ=0.78)`，输出 **最多 `5` 篇**（每篇最多 4 段正文）；\n   - **线上两路**：Crossref MCP（`query.title` 按标题搜，每词 ≤30 篇）+ arXiv（`httpx` 用 `all:` 搜标题+摘要，每词 ≤20 篇且间隔 `sleep(3)` 防限流）。\n3. **两层合并去重与 `5 + 12 ≤ 17` 候选池**：\n   - 先由 `rank_online()` 合并 Crossref 与 arXiv（DOI / `title_key` + **第一作者姓氏消歧**），再由主 DeepSeek 模型跑 `select_online()` 看标题+≤1200字截断摘要精筛 **最多 `12` 篇**；\n   - 再将线上 12 篇并入本地最多 5 篇（DOI 或 `title_key` 相同判为同一篇，**保留本地更完整的 PDF 正文段**并挂上线上 DOI/arXiv 链接），最终送入 `compare()` 的总候选池 **最多 `5 + 12 = 17` 篇**（不是 24 篇！）。\n4. **按需三级补摘要与最终深度对比（`public_abstract` → `compare`）**：\n   - 仅对线上 12 篇里缺摘要且不在本地的几篇依次闯三关：`① Europe PMC (DOI)` → `② OpenAlex (DOI + 倒排索引拼图解码)` → `③ OpenAlex (精确标题匹配同名预印本摘要)`（前两关强制 DOI-标题一致性校验）；\n   - 同一个主 DeepSeek 模型（Trace 里记为 `compare_llm`，无第三个模型）结合**用户完整中文原话 + 四要素 + ≤17 篇候选证据**，选出 **最多 `5` 篇**输出结论、证据角色与 12–350 字符原文子串 `quote`。\n\n### 二、四要素怎么用于检索 vs 对比？\n- **用于检索**：作为构造 `broad_query`（仅 `task + method`）与 `queries`（`task + mechanism` 及同义词）的思维约束，避免单条长查询丢召回；\n- **用于对比**：连同用户原始完整中文想法一起喂给 `compare()` 辅助逐项对齐，并由 `render()` 打印在报告顶部供用户复核。\n\n### 三、线上拿不到摘要、或只有摘要时，最终怎么给用户看并区分来源？\n由 `render()` 的 Python 代码模板**强制结构化区分**，不靠模型自觉（`ideas.py` 第 743–796 行）：\n- **本地全文支撑**：头部必带 **`本地文件：<路径>`**，证据行标 **`本地 PDF 第 X-Y 页：“逐字校验原句”`**（含 `[N]` 附 PDF 末尾抠出的原作者题录）；\n- **线上摘要支撑**：带 DOI/arXiv 链接 + `检索来源：Crossref/arXiv「词」第N条`，证据行明示 **`arXiv/Crossref/OpenAlex 摘要：“原句”`**；\n  - **科学边界**：摘要仅作**初步框架/机制重合判定**，`compare()` 强制要求写清差异与**摘要未交代的未知项**，不宣称全网首创，并引导用户点链接下载 PDF 放进本地 `papers/` 后再核查公式细节；\n- **三关回填全失败（纯题名）**：**不会被删掉**，仍进候选池参与 Top-5 竞争；若模型认为标题高度相关选入前 5，展示 **标题 + 官方 DOI 链接 + 检索来源位次 + 代码硬标注 `待核实：仅有题名。`**（若池中已有 5 篇自带正文/摘要的强证据论文，则可能排在 5 名开外不显示）；\n- 报告末尾固定附边界声明：**`判断范围限于本轮候选及所列证据。`**",
+      "tags": [
+        "模拟面试真题",
+        "compare流程",
+        "三级摘要",
+        "来源透明",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01"
+    },
+    {
+      "id": "p2-ov-15",
+      "category": "project2",
+      "section": "overview",
+      "title": "15. 完整端到端运行流程：从用户输入一句话到最终输出",
+      "question": "用户发出一句话后，系统从头到尾究竟经过哪几步？每一步用了什么技术、干了什么、起到什么作用？",
+      "answer": "### 一、全景数据流一览\n```text\n[阶段 0：启动与本地增量入库，平时文件未变 0.51s 跳过]\n  papers/*.pdf ─▶ MD5比对(source_hashes.json) ─▶ pypdf解码成纯文本 ─▶ 切Chunk贴物理页码\n               ─▶ 外部元数据补全(双429降级到pdf_citation) ─▶ 百炼算1024维向量\n               ─▶ 落盘到 SearchIndex：Tantivy全文倒排索引 + 序列化Docs对象文件\n\n[阶段 1：用户输入一句话，Agent 意图路由]\n  用户提问 ─▶ ask_local.py(LiteLLM + DeepSeek非思考Agent) ─▶ PaperQA2 aviary 工具循环\n     ├── 场景A 精读本地论文 ──▶ paper_search ─▶ gather_evidence ─▶ gen_answer ─▶ complete\n     ├── 场景B 全网找文/筛选 ──▶ discover_papers(FastMCP Crossref + CCF-A/JIF过滤) ─▶ gen_answer\n     └── 场景C 科研想法查新 ──▶ compare_idea (核心7步流水线，见下文详拆)\n\n[阶段 2：compare_idea 核心查新流水线]\n  拆四要素 + 宽窄查询 ─▶ asyncio.gather 三路并行：\n     ├── 路1 本地查新：复用SearchIndex(Tantivy + 预计算1024维向量) + 百炼1次查向量 + IDF + MMR ─▶ Top-5\n     ├── 路2 线上Crossref：逐条容错检索正式出版库\n     └── 路3 线上arXiv：并行检索最新预印本与自带摘要\n  ─▶ rank_online 去重与第一作者姓氏消歧 ─▶ select_online 语义精筛12篇 ─▶ 线上与本地合并成候选池\n  ─▶ public_abstract 三级摘要回填(Europe PMC → OpenAlex DOI → OpenAlex精确标题)\n  ─▶ extract_pdf_references 按需用pypdf读命中PDF末尾6页解析[N]参考文献\n  ─▶ compare() DeepSeek对照用户原话与候选证据输出判断与原句\n  ─▶ render() 代码硬核验：归属强制降级 + 12-350字符精确子串校验 + 范围声明\n  ─▶ gen_answer 输出最终中文报告 + save_run_trace() 自动落盘 .cache/traces/*.json\n```\n\n### 二、逐步拆解：每一步用了什么、干了什么、有什么作用\n\n| 步骤 | 涉及模块与技术 | 具体干了什么 | 起到什么核心作用 |\n|---|---|---|---|\n| **第 0 步：启动配置** | `ask_local.py`、LiteLLM、`.env` | 加载 DeepSeek 与百炼密钥，收敛缓存至 `.cache/`；为 Agent 决策层关闭 DeepSeek Thinking 模式，主 LLM 正常路由，嵌入批大小设 10 | 解决 DeepSeek 思考模式与强制 `tool_choice` 的协议冲突，防止离线拉价格表卡顿与大 PDF 嵌入超批报错 |\n| **第 0.5 步：本地增量入库** | `search.py`、`source_hashes.json`、`pypdf`、`pdf_citation.py`、百炼 `text-embedding-v4`、Tantivy | 按 MD5 跳过未变文件、重索引被替换文件、永久跳过损坏 PDF；新文件经 `pypdf` 逐页解码并切分带页码 Chunk，遇双 429 自动降级本地首页抽元信息，批量算 1024 维向量写入 Tantivy 与本地对象文件 | 把昂贵的 PDF 解析与向量化一次性前置到入库阶段，平时无变更同步仅 0.51 秒，双 429 限流不崩库 |\n| **第 1 步：意图识别与路由** | DeepSeek 非思考 Agent、PaperQA2 `aviary` 循环、`tools.py` | 读系统提示词判断用户要精读本地论文、全网按指标找文，还是做科研想法查新，选择对应工具 | 避免把简单查重或元数据查本地状态打到昂贵的长文档问答流里，并裁减掉不稳定自动爬虫 |\n| **第 2 步：四要素拆解与 Query 改写** | DeepSeek Agent、`CompareIdea` | 将中文想法拆为任务、方法、机制、预期收益四要素，生成 1 条去修饰词的宽查询和 2 到 4 条同义窄查询 | 防止单条长英文翻译丢召回，兼顾高召回保底与精准机制命中 |\n| **第 3 步：三路并行召回** | `ideas.py: retrieve()`、`asyncio.gather`、`indexed_local_passages`、`crossref_search`、`arxiv_search` | 同时跑本地查新和两条在线检索；本地路跳过 `pypdf` 重解析，直接复用缓存分块、Tantivy 加分和 1024 维预计算向量，现场只发 1 次百炼查询嵌入，完成连字清洗、剥离参考文献、语料 IDF、余弦点积、跨领域门控与 MMR 选出 Top-5 及每篇最多 4 段正文 | 三路并行压缩端到端延迟；本地查新 80 篇耗时从 59.18 秒降至 3.23 秒，提速 18.3 倍，Top-5 召回升至 90%，跨领域防污染达 94.7% |\n| **第 4 步：多源合并与语义精排** | `rank_online()`、`authors_compatible()`、`select_online()` | 线上按 DOI、arXiv 链接、归一化标题及第一作者姓氏消歧合并去重，再由 DeepSeek 看标题和摘要精筛 12 篇，最后与本地 Top-5 按 DOI 和标题合并去重成候选池，保留本地深度分块并挂载线上来源位次 | 防止同名不同作者论文串台，替代旧版机械词频截断，显著提升进入最终比对池的目标保留率 |\n| **第 5 步：三级摘要回填与引用表解析** | `public_abstract()`、Europe PMC、OpenAlex、`extract_pdf_references()`、`pypdf` | 缺摘要的在线论文依次走 Europe PMC DOI、OpenAlex DOI 倒排索引解码、OpenAlex 精确标题三级回填，并校验返回标题与目标一致；带 `[N]` 编号的本地命中论文用 `pypdf` 按需读最后 6 页抽取参考文献条目 | 补全 Crossref 缺失摘要且防错误 DOI 错配，同时为下一步识别“引用别人方法”提供原作者依据 |\n| **第 6 步：证据深度对比** | `compare()`、DeepSeek LLM | 把用户原始完整中文想法、四要素和候选池所有证据段传给模型，输出最多 5 篇论文的结论等级、证据角色 `evidence_role`、12 到 350 字符连续原句与中英文差异分析 | 保留用户原话全部细节，即使前端四要素抽得偏笼统也不丢信息，并区分自提方法、消融基线与沿用前人工作 |\n| **第 7 步：代码级反幻觉护栏** | `render()` 确定性 Python 校验 | 证据角色非自提方法一律强制降级为主题相关并附 `[N]` 原作者溯源；检查原句是否对应段落的精确子串，不通过一律降级为待核实；结尾固定附带“判断范围限于本轮候选及所列证据” | 用确定性代码兜底替代纯 Prompt 祈祷，实现零编造引文，杜绝把引用论文误报为方法重合 |\n| **第 8 步：结果输出与 Trace 落盘** | `GenerateAnswer`、`Complete`、`save_run_trace()` | Agent 汇总查新或问答报告呈现给用户，同时将总耗时、各阶段耗时、Token 成本、工具轨迹、候选池快照和报错明细写入 `.cache/traces/*.json` | 交付带页码与原文证据的可验证答案，同时沉淀结构化日志支持 2 秒级离线误差归因 |\n\n### 三、两条容易混的边界一句话记死\n- **普通本地问答 vs 本地查新**：问“总结我电脑里某篇论文”走的是原生 `paper_search` 加 `gather_evidence`；问“我这个点子撞没撞车”走的是自研 `compare_idea`，其中翻本地 `papers/` 文件夹那半边就是本地查新，59.18 秒降到 3.23 秒测的就是这一步。\n- **本地查新耗时 vs 完整查新耗时**：3.23 秒是 80 篇本地 PDF 做混合检索找证据的耗时，不含首次建索引、联网等待外部接口和最后大模型生成中文报告的时间；一次包含联网和大模型生成的完整查新端到端约 80 秒。",
+      "tags": [
+        "端到端流程",
+        "全局架构",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29"
+    },
+    {
+      "id": "p1-iv-19",
+      "category": "project1",
+      "section": "interview",
+      "title": "19. 项目开发中遇到的主要问题与解决方案（完整口述稿）",
+      "question": "在一语成策这个项目开发过程中，你遇到的主要问题和难点有哪些？分别是怎么定位和解决的？",
+      "answer": "项目开发中我遇到的主要问题有三类。\n\n### 一、会话状态持久化与中断恢复\n第一个问题是早期会话状态只保存在 Python 字典里，进程重启后，用户之前的草稿和执行进度都会丢失。后来我把建模过程放进 LangGraph，用 State 保存草稿、版本、缺失字段和工具反馈，再使用 PostgreSQL checkpointer 持久化执行状态。用户补充信息时，后端根据 `session_id` 找到对应的 `thread_id`，恢复中断位置继续执行。这里还需要注意 interrupt 恢复时节点可能从头执行，所以有副作用的写入要设计幂等。我们验证过跨进程暂停、用户补充后恢复和重新校验。\n\n### 二、成本数字误填幻觉与原文来源保护\n第二个问题是 Qwen 曾经把“每项任务恰好 1 人”中的人数 1 误填成成本 1。原来的 JSON Schema 只能检查字段类型，原文中确实出现了数字 1，所以普通数值匹配也没有拦住。我沿着最终结果反向排查，发现第一次错误出现在抽取后的草稿。于是增加了原文来源保护，先排除人员数量、任务数量和标识符中的数字，再对已抽取的成本逐条匹配，并消耗对应数字的出现次数。没有足够原文依据时，就隔离这张成本表并进入追问。这个方案能拦住当前发现的数字误用，但不能保证处理所有复杂中文语义，例如两个人共享一句“成本都是 5”或者模型交换了人员和成本的对应关系。\n\n### 三、草稿修改后旧校验复用与版本对齐\n第三个问题是用户修改草稿后，旧的校验结果可能被错误复用。例如草稿第一版成本是 3，已经校验和编译，用户后来改成 5。如果只覆盖草稿内容，旧结果就可能和新问题错配。我给草稿增加了 `draft_revision`，并分别记录 `validated_revision`、`feasibility_revision` 和 `compiled_revision`。每次草稿更新都增加版本，同时让旧校验、可行性检查和编译结果失效。只有这些版本重新对齐，`compile_qubo` 才会被允许执行。执行入口还会再次检查版本，避免模型直接选择编译工具绕过保护。\n\n### 四、求解阶段的任务去重与异步化\n在求解阶段还遇到过任务重复提交和请求超时的问题。于是把 Problem 和 Job 分开，Problem 表示一份已编译的问题，Job 表示一次具体求解尝试。创建 Job 时使用幂等键和 PostgreSQL 唯一约束，网络重试可以返回原任务，用户主动换参数重新求解时则创建新 Job。任务交给 Celery worker 异步执行，Redis 用于队列和进度事件，结果最终保存到 PostgreSQL。\n\n### 总结与当前边界\n这些问题让我把模型负责的部分限制在事实抽取、草稿更新、工具选择和语言组织，把版本控制、权限、证据检查、QUBO 编译和结果复核交给确定性程序。当前仍有边界，例如模型可能产生结构合法但语义错误的问题类型，这需要增加原文约束与所选问题类型之间的交叉检查，不能声称已经完全解决。",
+      "tags": [
+        "核心难点",
+        "完整口述稿",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-30",
+      "updated_at": "2026-11-30"
+    },
+    {
+      "id": "p1-ov-15",
+      "category": "project1",
+      "section": "overview",
+      "title": "15. 求解器多任务异步并发：同时提交三个任务为何不卡",
+      "question": "求解器部分同时提交三个求解任务，为什么接口不会卡住？任务之间如何隔离、状态怎么保存，真实并发边界在哪里？",
+      "answer": "### 一、整体异步解耦流程\n三个求解任务不会在同一个 HTTP 请求里同步计算，而是通过“接口快速建单 + 队列中转 + 后台消费”把耗时计算从请求链路拆出去：\n```text\n请求 1 ─┐\n请求 2 ─┼─▶ FastAPI 校验参数并在 PostgreSQL 建 3 条 Job ─▶ 立即返回 J1/J2/J3 (status: queued)\n请求 3 ─┘                                  │\n                                           ▼\n                                     Redis 任务队列排队\n                                           │\n                                           ▼\n                         Celery worker 按可用并发槽位取任务求解\n                     (按阶段写库 + Redis 发布进度事件 + 结果落 PostgreSQL)\n```\n\n### 二、六个核心环节拆解\n| 环节 | 核心组件 | 具体做法与作用 |\n|---|---|---|\n| **1. 接口不阻塞** | FastAPI + PostgreSQL | 校验 `problem_id`、求解器和参数，在库里创建三个独立 `Job` 并投递 `job_id` 到 Redis 后立即返回 `queued`；返回 `queued` 只代表已入队，不代表已完成 |\n| **2. 队列缓冲** | Redis | 承担消息中转，无空闲 worker 时任务暂存队列，提交端无需占着 HTTP 长连接干等 |\n| **3. 槽位调度** | Celery worker | 按 `job_id` 查库读取对应 `Problem`、求解器与参数执行计算；若 worker 有 3 个并发槽位则并行执行，若只有 1 个槽位则串行排队，但都不会阻塞 API |\n| **4. 阶段状态与断线恢复** | PostgreSQL + Redis 事件 | 执行中按 `queued → validating → sampling → decoding → completed` 分阶段更新进度与文案；Redis 推送实时进度，前端关闭也不影响后台任务，重连后仍可按 `job_id` 查询 |\n| **5. 任务隔离与防重** | `job_id` + Redis 锁 | 三个 Job 可共用同一个 `problem_id` 但各自独立维护参数、状态、进度、结果与错误；worker 按 `job_id` 加 Redis 锁防止同一任务被重复执行，已完成任务重复消费直接返回原状态 |\n| **6. 防阻塞事件循环** | `asyncio.to_thread` | 同步求解函数放进线程执行 `asyncio.to_thread(solve, ...)`，避免卡死 worker 内部的异步状态落库与进度事件发布 |\n\n### 三、必须讲清的真实并发边界\n异步队列保证的是**提交接口不被阻塞**，绝不能说“提交三个任务就一定同时跑完”。真正能同时跑多少个任务，受限于以下硬资源：\n- Celery worker 配置的并发槽位数；\n- 宿主机 CPU 核数与可用内存；\n- 求解器是否依赖 GPU 以及多任务是否竞争同一张 GPU；\n- 单任务超时时间上限。\n\n### 四、面试可直接口述的一段话\n> 我们把求解阶段从 HTTP 请求中拆出来。接口只负责创建 Job、保存 PostgreSQL 记录并把 `job_id` 投递到 Redis，Celery worker 再异步消费。三个请求可以快速返回，不会因为求解器运行而阻塞接口。若 worker 有三个并发槽位，三个任务可以并行，若并发不足就排队。worker 通过 `job_id` 隔离任务，分阶段更新状态和进度，最终将结果保存到 PostgreSQL。前端关闭不会影响已经提交的后台任务，重新连接后仍可按 `job_id` 查询。",
+      "tags": [
+        "FastAPI",
+        "Redis",
+        "Celery",
+        "异步并发",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-30",
+      "updated_at": "2026-11-30"
+    },
+    {
+      "id": "p2-iv-25",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q19（路由追问）：三条链路全靠单 Agent 选工具分流，万一路由选错了怎么办？",
+      "question": "面试官追问：你们没有写死硬编码路由，如果用户只是想问某篇本地论文讲了什么，Agent 抽风调了 `compare_idea` 跑去全网查重，岂不是既慢又答非所问？怎么防、怎么改？",
+      "answer": "**回答策略：先讲现有的两层防误触设计，再诚实指出当前代码的真实边界与生产级改进方案（极其加分！）**\n\n### 1. 现有系统的两道“防选错”设计\n1. **System Prompt 显式划定禁区**（`ask_local.py`）：明确规定本地 PDF 内容问答必须走 `paper_search → gather_evidence`；在线找文或核验本地是否存在某 DOI 走 `discover_papers`；仅当询问研究想法创新性/先验工作重合度时才调用 `compare_idea`。\n2. **`compare_idea` 高门槛参数契约防随手误调**（`tools.py`）：不同于 `paper_search(query)` 传一个词就能调，`compare_idea` 强制要求同时构造合法的四要素字典 `elements={task, method, mechanism, benefit}`、1–5 词的 `broad_query` 和 2–4 条英文 `queries`（缺键或超长直接 `ValueError` 拦截）。普通“某篇论文讲了啥”的问题没有待查重创新点四要素，模型天然倾向走轻量的 `paper_search`。\n\n### 2. 坦诚指出当前局限（读透源码才能答出的细节）\n如果在极端歧义提问下模型**第一把真的误调了 `compare_idea`**：\n- 不仅会白跑一轮跨源检索（耗时数十秒），而且当前 `GenerateAnswer.gen_answer()`（`tools.py` 第 548 行）存在 `if state.idea_report:` 优先直通逻辑，同时 `Reset.reset()` 目前只清空了 `contexts` 而未清空 `state.idea_report`，会导致后续无法回退到普通问答输出。\n\n### 3. 生产级演进方案（与项目 1 思想联动）\n1. **前置轻量意图路由 + 动态裁剪工具集（`allowed_tools`）**：在进入 `aviary` 循环前，加一层极快的前置意图分类（或前端显式提供「本地精读 / 全网找文 / 想法查重」模式切换）；若识别为本地论文问答，直接从本轮 `tool_names` 中剔除 `compare_idea`，**从物理上杜绝误调高开销工具**。\n2. **完善 `Reset` 状态回滚**：在 `reset()` 中同步清理 `state.idea_report = \"\"` 与 `discovery_results`，支持选错链路后的彻底自愈重试。",
+      "tags": [
+        "意图路由",
+        "容错设计",
+        "源码边界",
+        "高分追问"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-11-27",
+      "updated_at": "2026-12-01"
+    },
+    {
+      "id": "p2-iv-27",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q20（上下文管理）：你们的 Agent 流程和上下文管理是怎么做的？不支持多轮追问怎么看？",
+      "question": "讲清楚你们项目的 Agent 主循环是怎么跑的？那么多篇 PDF 和检索结果塞进上下文不会爆吗？你们具体是怎么做上下文管理的？目前支持多轮连续追问吗，如果不支持怎么演进？",
+      "answer": "## 一句话定调（面试开场直接抛亮点）\n\n我们的项目**不是靠“滑动窗口截断聊天记录”来防上下文爆炸的**，而是采用 **「双轨解耦 + 重数据外置（Context Offloading）」** 架构，再加上 **下游子调用上下文隔离 + 三级漏斗裁剪**。\n\n---\n\n## 一、Agent 主循环是怎么跑的？（`run_aviary_agent`）\n\n入口在 `src/paperqa/agents/main.py`（默认 `agent_type=\"ToolSelector\"`，基于 Aviary 框架）：\n\n1. **初始化**：`env.reset()` 创建一个全新的 `EnvironmentState` 和初始问题消息；`ToolSelectorLedger` 维护对话消息列表 `messages`（第一条是 `ask_local.py` 中定义的 `agent_system_prompt`）。\n2. **ReAct 工具循环（`while not done:`）**：\n   - 把上一轮环境返回的观察结果 `obs` 追加到 `agent_state.messages`；\n   - 把 `messages` + 工具 Schema 传给 DeepSeek 做工具选择（若格式非法，`Retrying` 最多重试 5 次）；\n   - 把模型生成的 `ToolRequestMessage` 追加到 `messages`；\n   - 调用 `env.step(action)` 执行工具——**环境会自动把 `state` 注入工具函数**（模型看不到也不需要填 `state`）；\n   - 工具返回字符串作为下一轮 `obs` 进入循环。\n3. **终止与兜底**：调用 `complete` 工具结束；如果超过超时限制（默认 `timeout=500s`）或步数上限（`max_timesteps`），进入 `_run_with_timeout_failure` 强制执行一次 `gen_answer` 兜底出答案。\n\n---\n\n## 二、核心机制：上下文管理拆成“轻、重两条轨道”\n\n如果把论文全文、几百个切片全塞进 `agent_state.messages`，跑两轮 Token 就炸了。我们把**控制面**和**数据面**彻底解耦：\n\n### 1. 轨道 A：Agent 决策消息流（`agent_state.messages`）—— 极度瘦身\n- 真实实现上，`agent_state.messages` 是 **append-only（只追加，无滑动窗口截断）** 的。\n- 它不会上下文爆炸，是因为**所有重型工具返回给 Agent 聊天历史的信息都被极度压缩**：\n  - **`paper_search`**：从本地索引拉出最多 `search_count=8` 篇 PDF、成百上千个文本块，**全部写进后台 `state.docs`，不进聊天记录**。默认配置（`return_paper_metadata=False`）下，返回给 Agent 的**只有一行状态栏**：\n    `Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0012`\n  - **`gather_evidence`**：检索并总结出的所有证据**全部存进后台 `state.session.contexts`**，默认只把得分最高的 **`agent_evidence_n=1` 条最佳证据** + 状态栏返回给 Agent 看。\n  - **`reset`**：如果 Agent 发现当前收集的证据跑偏或多次作答失败，可主动调 `reset` 清空 `state.session.contexts`，相当于**手动清理工作记忆中的脏证据**。\n  - **`compare_idea`**：把并行检索、精筛、补摘要、对比评估全部封装在内部跑完，只把最终报告写入 `state.idea_report` 并返回；下一步 `gen_answer` 检测到 `state.idea_report` 非空直接短路复用，不重跑 RAG。\n\n> **面试金句**：Agent 主对话流只流转**决策指令和状态摘要（控制面）**，原始文献和中间数据全部外置（数据面）。\n\n### 2. 轨道 B：环境外部状态容器（`EnvironmentState`）—— 结构化黑板（外存）\n定义在 `src/paperqa/agents/tools.py`，所有工具共享这个外部状态对象，实现跨步无缝传参而不污染主对话流：\n- `state.docs`：存放 `paper_search` 加载的论文对象、文本块和向量。\n- `state.session.contexts`：存放 `gather_evidence` 压缩打分后的证据池。\n- `state.discovery_results` / `ccf_main_search` / `jif_filter`：存放联网发现的候选列表与**硬过滤条件锁**（防止 Agent 多轮检索时忘掉 CCF A / JIF 条件）。\n- `state.idea_report` / `state.idea_trace`：存放 `compare_idea` 报告与阶段耗时/Token 追踪。\n- `state.session.tool_history` / `token_counts` / `cost`：记录调用链、Token 与费用。\n\n---\n\n## 三、下游 LLM 阅读上下文如何严格控长？（隔离调用 + 漏斗压缩）\n\n每个需要深度读文献的环节，都会发起**独立的 LLM 调用**（不携带 Agent 前面选工具的对话废话），并设置硬上限：\n\n| 链路 | 上下文隔离与压缩漏斗 | 最终送入生成模型的上限 |\n| :--- | :--- | :--- |\n| **链路 1：本地深度问答** | `paper_search` 粗筛最多 **8 篇** → `gather_evidence` 召回 `evidence_k=10` 个 chunk（每块 5000 字符），并发 `map_fxn_summary`（并发 4）压成约 **100 words 摘要 + 0~10 分**，丢弃 0 分与重复 → `context_serializer` 按分数降序截断 | 最多 **5 条**高分证据（`answer_max_sources=5`）进全新单轮 `call_single` QA Prompt（附物理页码与 `valid_keys` 引用白名单） |\n| **链路 2：联网发现** | `discover_papers` 存精简题录行到 `state.discovery_results` → `gen_answer` 调 `discovery_report` 独立 `call_single` | 仅传编号 + 题录行，模型只输出精选 JSON 编号数组（如 `[1, 3]`），代码按编号拼回原题录 |\n| **链路 3：科研查重** | `ideas.compare()` 完全独立子上下文：本地混合检索硬上限 **5 篇** + 线上候选过 `select_online` 精筛至 **≤ 12 篇** + 三级摘要回填 | 最多 **17 篇**（5 + 12）摘要或代表片段进单次对比模型，绝不塞整篇 PDF |\n\n---\n\n## 四、高频追问：为什么一次只能问一句，不支持多轮连续追问？\n\n### 1. 坦诚现状与产品定位（不要硬吹）\n目前的 CLI 入口（`ask_local.py`）确实是 **Single-Task Multi-Step Agent（单任务多步执行）**，每次启动都会执行 `env.reset()` 并 `clear_docs()` 清空状态，交付一份完整报告后退出，**不支持像 ChatGPT 那样直接带指代连续追问**。\n\n这在科研检索场景下是**有意为之的隔离设计**：\n- **避免跨题污染（Context Pollution）**：上一题加载的 8 篇论文和证据如果残留在 `state.docs` / `contexts` 里，会污染下一题的向量检索和引用白名单。\n- **保证可复现与好评测**：每次提问都对齐 `papers/` 最新状态，实验 A/B/C 全部可独立复现。\n\n### 2. 如果要演进成支持多轮追问，怎么改？（3 步架构升级）\n1. **增加轻量会话层（Session Memory）**：在入口外层维护 `chat_history`，**只记录每轮精简问答摘要 + 涉及的论文标题 / DOI / 文件名**，绝不把全文和工具原始日志跨轮拼接。\n2. **前置 Query Rewrite（指代消解与查询改写）**：当用户追问“刚才第 2 篇用了什么数据集？”时，先用轻量 LLM 结合 `chat_history` 把它改写成**自包含的完整独立问题**（例如“《HS-Mamba》在实验中使用了哪些数据集？”），再交给现有的单任务 Agent 执行——**既支持自然追问，又保留底层单任务隔离不污染证据池的优势**。\n3. **跨轮结构化锚点复用 & 长步数预算控制**：缓存上一轮命中的 DOI / 文件名作为定向过滤条件；若未来扩展为超长步数研究 Agent，再在 `ToolSelectorLedger` 层引入 Token 预算监控和历史工具输出折叠。\n\n---\n\n## 面试防踩坑提醒\n\n- **千万不要编造**“我们实现了滑动窗口或历史对话自动摘要”——源码里 `agent_state.messages` 没有这一层，被深挖代码会直接穿帮。\n- 如实讲清楚 **「控制面极简状态行 + 数据面外置 `EnvironmentState` + 下游独立调用三级漏斗 + 单任务隔离与 Query Rewrite 演进思路」**，反而最体现真实工程理解。",
+      "tags": [
+        "Agent架构",
+        "上下文管理",
+        "Context Offloading",
+        "EnvironmentState",
+        "多轮追问",
+        "面试高频"
+      ],
+      "status": "todo",
+      "starred": true,
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01"
+    },
+    {
+      "id": "p2-iv-28",
+      "category": "project2",
+      "section": "interview",
+      "title": "Q21（简历指标深挖）：Top-5 召回率升至 90%、防污染率 94.7% 分别是什么？怎么求的？",
+      "question": "你简历里写的“Top-5 召回率升至 90%”和“跨领域防污染率 94.7%”具体定义是什么？分子分母分别是多少？那剩下 5.3% 是怎么污染的？",
+      "answer": "## 一、Top-5 召回率升至 90%：定义与计算公式\n\n- **实验出处**：**实验 B（本地文献库规模扩展压测）**，代码在 `evals/generalization_eval/bench_scale.py`，报告见 `evals/generalization_eval/BENCH_SCALE.md`。\n- **测试场景**：\n  - 在本地塞满 **80 篇真实 PDF**（16 篇课题组高光谱/Mamba 基础论文 + 64 篇从 OpenAlex/arXiv 拉取的跨领域干扰论文，涵盖 ViT、LLM Agent、Diffusion、GNN、RL）。\n  - 跑 **10 道本地未见论文盲测题**（`G01`–`G10`），每道题只有 **1 篇唯一的预设目标论文（Ground Truth）**。\n- **求法（精准公式）**：\n  - 每道题调用本地检索，取排名前 5 的候选论文（`cands[:5]`）；\n  - 用 `matches_target()` 判断这前 5 篇里是否命中目标论文（按 DOI、本地文件名或规范化标题匹配，命中记 `1`，未命中记 `0`）；\n  - **计算公式**：`Top-5 召回率 (Recall@5) = 前 5 篇中命中目标论文的题数 / 总测试题数`。\n- **80 篇 PDF 规模对照结果**：\n  - **旧方案**（`local_passages`，每次 `pypdf` 全盘重扫 + 词频）：`6 / 10 = 60%`\n  - **新方案**（`indexed_local_passages`，Tantivy 索引 + 百炼 1024 维预计算向量 + 语料 IDF + MMR）：**`9 / 10 = 90%`**（50 篇规模下也是 `9 / 10 = 90%`）\n- **面试防混淆提醒**：因为每题只有 1 篇唯一目标论文，在单目标评测里 `Recall@5` 和 `Hit@5`（Top-5 命中率）在数值上完全等价。\n\n---\n\n## 二、跨领域防污染率 94.7%：是什么、怎么求的？\n\n- **实验出处**：**实验 A（36 题跨学科独立盲测）**，计分代码在 `evals/generalization_eval/run_ablation.py`，报告见 `evals/generalization_eval/REPORT.md`。\n- **什么叫“跨领域本地污染”？**\n  - 本地 `papers/` 目录里存的全是**高光谱图像分类 / 视觉 Mamba** 相关 PDF。\n  - 当用户来查一个**完全无关领域**的研究想法（如 NLP 临床问答、生物医药 CRISPR、物理材料电池）时，如果本地混合检索没有做好**跨领域得分门控（`MIN_VECTOR_SIMILARITY = 0.38`、`MIN_LEXICAL_COVERAGE = 0.25`）**，就会把本地不相关的高光谱 PDF 硬塞进最终报告 Top-5，干扰用户判断——这就是**跨领域本地污染**。\n- **求法（精准分子分母）**：\n  - 从 36 道独立盲测题中，剔除 10 题本地论文和 7 题相近的 CV/遥感题，专门取出与本地库**完全跨领域**的 **19 道题**作为分母：\n    - NLP / Agent：7 题\n    - 生物医药：6 题\n    - 物理材料：6 题\n    - **分母合计**：`7 + 6 + 6 = 19` 题\n  - 脚本自动检查每道题最终输出的前 5 条结果（`top5`）里，是否包含任何带 `本地文件：` 标签的条目：只要 `local_in_top5 == 0` 记为无污染；\n  - **计算公式**：`跨领域防污染率 = 最终 Top-5 中 0 篇本地论文混入的跨领域题数 / 跨领域总题数 = 18 / 19 ≈ 94.7%`\n  - **分领域明细**：生物医药 `6/6`、物理材料 `6/6`、NLP / Agent `6/7`。\n\n---\n\n## 三、高阶追问：那唯一 1 题污染（5.3%）是怎么发生的？\n\n面试官追问 Error Analysis 时直接报出真实案例，可信度拉满：\n- **唯一失败样本**：`G19`（NLP 临床医疗问答，评测当时 arXiv 4 次查询全部超时/异常）；\n- **混入原因**：本地一篇高光谱论文 `HS-Mamba` 正文中恰好出现了泛词 `analysis`，擦边过了门控进入候选池；\n- **实际表现与严格口径**：对比大模型在最终报告中其实**诚实标出了无关**（写明“仅共享‘分析’这一宽泛词汇，不构成任何机制重合”），没有误判成方法重合；但我们的自动化脚本采用**零容忍严格口径**——只要本地无关论文出现在最终 Top-5 即一票否决记为污染，因此实测为 `18 / 19（94.7%）`。",
+      "tags": [
+        "简历指标",
+        "Recall@5",
+        "防污染率",
+        "实验A",
+        "实验B",
+        "Error Analysis"
+      ],
+      "status": "todo",
+      "starred": true,
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04"
+    },
+    {
+      "id": "p1-ov-16",
+      "category": "project1",
+      "section": "overview",
+      "title": "16. 组合优化 Agent 如何发现缺失、追问用户并校验草稿",
+      "question": "组合优化 Agent 如何发现信息缺失并触发追问？修改条件后为何必须重新校验草稿，原文核验与草稿校验是什么关系，又能拦住哪些错误？",
+      "answer": "> **核心结论**：用户修改条件后，通常会重新校验草稿。更准确地说，`update_draft` 写入新版本后，流程回到决策节点：如果信息已经补齐，Agent 可以选择 `validate_draft`；如果还有缺失，也可以继续 `ask_user`。**旧版本通过校验，不能让新版本直接进入编译。**\n\n草稿校验和原文核验是**包含关系**：原文核验回答「这个字段能在用户原话里找到依据吗」；草稿校验还要回答「当前这份数据能按所选问题类型规范化吗，先前标记的缺失项都解决了吗」。下面用一次任务分配贯穿整个流程。\n\n### 一、从用户输入到第一次追问\n用户说：“甲、乙、丙三个人里选一个做盘点，要求最低总成本。”\n\n这句话已经给出了候选人员、任务、人数约束和优化方向，但没有给出各人的报价。沿着正常的追问路径，系统会经过两轮决策：\n\n1. **第一轮选抽取工具**：后端保存用户原话，创建会话。LangGraph 经过 `budget_guard` 进入 `decide`。新会话有一条尚未处理的输入，程序开放 `extract_facts`。Qwen 选择工具，`execute_tool` 执行它，工具内部再调用 Qwen 抽取业务信息。\n2. **把缺失写入状态**：如果 Qwen 识别出缺少报价，就可以返回 `clarification_required`，并把 `scores` 列入 `missing_fields`。工具将缺失项和建议问题写入 `session.missing_fields`、`session.questions`。这是一份合法的抽取结果：模型成功识别出了用户还需要补什么。\n3. **第二轮选追问工具**：程序发现缺失列表非空，将 `ask_user` 加入可选工具。`decide` 选择它后，`execute_tool` 写入助手消息，例如“甲、乙、丙做盘点各需要多少成本？”随后图进入 `wait_for_human`，调用 `interrupt()` 暂停等待。\n\n追问措辞也有明确来源。在普通缺参场景中，`ask_user` 优先使用本次工具调用携带的 `questions`，其次使用之前存在会话里的建议问句，两处都没有才使用项目写好的兜底句。因此，写出第一句追问不一定需要单独再调用一次模型。\n\n如果用户最初只说“我想把生产成本降到最低”，第一问还应更靠前一些：用户究竟想决定生产数量，还是想决定人员或机器的任务分配？只有确定决策对象，系统才知道应该继续问报价、产能，还是别的数据。\n\n### 二、抽取结果怎么校验？成本表什么时候出现？\n用户补充：“甲做盘点花 1 元，乙花 1 元，丙花 2 元。”在问题类型已确定的情况下，`update_draft` 可以把这些报价补进草稿。如果用户首次输入时就给齐了报价，同样的条目也可以在首次抽取时形成。普通分配问题的“成本表”就是草稿里的 `scores` 列表：\n\n```json\n{\n  \"objective\": \"minimize_cost\",\n  \"scores\": [\n    {\"agent\": \"甲\", \"task\": \"盘点\", \"value\": 1},\n    {\"agent\": \"乙\", \"task\": \"盘点\", \"value\": 1},\n    {\"agent\": \"丙\", \"task\": \"盘点\", \"value\": 2}\n  ]\n}\n```\n\n首次抽取时，程序依次检查：**模型输出能否解析成 JSON 对象 → 是否符合抽取结果的 schema → 关键字段有没有原文依据 → 证据规则处理后的结果是否仍符合 schema**。分配类草稿还会额外核对成本数值。这里最值得分清的是两种检查：\n\n- **字段格式正确，不代表业务含义正确**：`maximize_reward` 可以是合法的方向值，但用户说的是“最低总成本”。共享函数 `enforce_required_source_evidence()` 会用正则从原话识别出 `minimize_cost`。两者冲突时，程序把 `objective` 标为待澄清。如果规则没有识别出唯一方向，程序还可以检查模型提供的方向引文是否确实出自原话。这个回退只能验证引文真实，不能独立证明模型理解正确。\n- **数字在原文出现过，不代表它就是成本**：假如用户只说“每项任务恰好 1 人”，Qwen 却填出成本 1，数字类型和取值都可能通过 schema。`assignment_scores_sourced()` 会在原话的临时副本里排除能识别的人数表达和相关标识符，再逐条核对成本，每找到一次就消耗一次数字。清理后如果没有 `1` 能支持报价，首次抽取阶段会移除缺乏依据的成本表，把它列为缺失。\n\n各问题类型核对的业务字段不同：分配问题查优化方向和成本，图着色查明确给出的颜色或时段总数，旅行商查距离和部分路线要求，背包会识别部分不支持的要求。例如“两个相邻区域颜色不同”里的“两”修饰区域，匹配不上“两种颜色”这样的总数表达，因此不能用来支持 `color_count=2`。\n\n### 三、修改草稿后，为什么还要再校验？\n接着，用户说：“丙的成本从 2 元改成 3 元，其他不变。”更新后的草稿应保留甲 1、乙 1、丙 3。这时 `missing_fields` 完全可以为空，因为三个人的报价都在；但草稿的数据已经变了，上一版的校验结论随之失效。\n\n假设新草稿是第 3 版，`draft_revision` 就是 `3`。更新时，记录**草稿校验、可行性检查输入、可行性检查结果和编译进度**的四个版本字段会重置为 `-1`。`-1` 表示当前版本还没有对应的有效记录；它本身不会触发追问。\n\n当 Agent 选择 `validate_draft`，程序对第 3 版做四步检查：\n\n| 步骤 | 放在这个例子里，具体查什么 |\n|---|---|\n| **① 复核分配成本** | 甲的 1、乙的 1、丙的 3，能否在用户原话中找到足够的数值依据？ |\n| **② 规范化业务实例** | 把问题类型和当前草稿交给 `normalize()`，检查这些数据能否组成普通分配实例。若遇到程序明确识别的分配不可行冲突，后续交给可行性工具分析。 |\n| **③ 复用共享原文核验** | 把当前草稿和保存的证据重新交给 `enforce_required_source_evidence()`。即使报价都能找到，如果当前目标被写成“最大化收益”，仍要拦住。 |\n| **④ 检查待解决字段** | 如果 `session.missing_fields` 里仍有未解决事项，即使前面检查通过，也不能给这一版记为校验通过。 |\n\n正常通过后，程序才把 `validated_revision` 记为 `3`。之后还要取得同一版草稿的可行性检查结果，满足条件后才会开放编译工具。\n\n这里“再查一次”和首次抽取用的是同一个共享证据函数：首次被查的是 Qwen 刚返回的抽取结果；这次被查的是经过用户修改、接下来准备建模的草稿。中间如果没有改动，两次检查确实有重叠。\n\n### 四、核验用的原话，是最近四条，还是全部？\n这取决于哪段程序在读：**证据核验读当前会话的全部用户发言；下一步工具决策的 `user_messages` 只取最近四条用户发言。**\n\n`user_source(session)` 的实现很直接：\n\n```python\nreturn \"\\n\".join(turn.content for turn in session.turns if turn.role == \"user\")\n```\n\n所以，哪怕隔了十轮，核验程序仍然可以找到早先的“丙花 2 元”和后来的“丙改成 3 元”。助手追问、工具输出、系统提示词不会混进这段原文。Qwen 做下一步决策时，除了最近四条用户发言，还会收到当前草稿、缺失项、上一步反馈和允许调用的工具。\n\n这个例子也说明了一个限制：历史原话里 `2` 和 `3` 都有依据。判断用户现在要用 `3`，靠的是草稿更新正确理解并合并了修改；只查数字在哪句话里出现过，决定不了哪个值已经作废。\n\n### 五、能查出“模型填错了”，也能查出“模型漏填了”吗？\n看同一份报价就能分清：\n\n| 用户实际说了什么 | Qwen 抽成什么 | 当前机制能发现什么 |\n|---|---|---|\n| 只说“每项任务恰好 1 人”，没有报价 | 凭空填了成本 1 | 人数表达被规则识别并排除后，剩余原文无法支持这项成本，**可以拦住**。 |\n| 甲 1、乙 1、丙 2 | 只抽出甲 1、乙 1 | 成本检查遍历的是已经抽出的两行，两行都能找到依据。如果其余结构也合法，丙这一行可能一直漏下去。 |\n| 甲 1、乙 1、丙 2 | 把甲和丙的报价对调 | 单靠数字及其出现次数，两边仍可能匹配。确认“谁做哪项任务花多少钱”还涉及人员、任务和数值的对应关系。 |\n\n> **面试应答口径**：如果面试官问“你们的校验能保证什么”，可以直接用第二行回答：“如果模型把丙的报价漏了，我们现有的数值检查只会遍历甲和乙，不一定能发现少了一行。所以这套机制能拦住一部分无依据填值，但不能保证用户说过的每条业务事实都被抽全。”",
+      "tags": [
+        "LangGraph",
+        "草稿校验",
+        "原文核验",
+        "多轮追问",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03"
+    },
+    {
+      "id": "p2-ov-16",
+      "category": "project2",
+      "section": "overview",
+      "title": "16. 链路一深度拆解：本地 PDF 精读问答全流程（paper_search → gather_evidence → gen_answer）",
+      "question": "当用户针对本地 PDF 提具体细节问题（如某篇论文的超参、实验指标或方法细节）时，链路一如何完成从索引粗筛、证据浓缩打分到带物理页码溯源作答的完整闭环？我们在这条链路上做了哪些关键定制？",
+      "answer": "> **一句话定位**：「读已知的书，答具体的题」——面向课题组本地 `papers/` 文献库的深度精读与精确溯源问答。底层复用 PaperQA2 的 **Agentic RAG 三步漏斗**，并叠加了**国产双模型适配、增量入库双 429 降级、PDF 物理页码强绑定与虚构实验拒答**四大定制改造。\n\n### 一、端到端数据流全景\n```text\n[离线/启动增量同步] papers/*.pdf ─▶ MD5 增量检测(source_hashes.json, 未变 0.51s)\n   └─▶ pypdf 文本提取(关闭 multimodal) ─▶ 5000字/250重叠滑动分块(贴 pages X-Y 标签)\n   └─▶ 元数据补全(双429降级读PDF首页) ─▶ 百炼 text-embedding-v4(1024维, batch=10)\n   └─▶ 落盘：Tantivy 全文倒排索引(BM25) + 序列化 Docs 对象(含预计算向量)\n\n[在线精读 4 步 Agent 循环] 用户提问 ─▶ DeepSeek(非思考模式 Agent) 选择工具：\n  ① paper_search(query)     ─▶ Tantivy BM25 粗筛 Top-8 篇(支持 offset 翻页续搜)\n                               └─▶ 切片全部写入后台 state.docs（数据面外置，不炸上下文）\n  ② gather_evidence(q)      ─▶ 对 state.docs 向量检索 Top-10 块(evidence_k=10)\n                               └─▶ summary_llm 并发(4路)浓缩至 ~100 词并打 0-10 分\n                               └─▶ 过滤 <1 分无关块，仅回传高分摘要与状态栏给 Agent\n  ③ gen_answer()            ─▶ 按相关性选前 5 条证据(answer_max_sources=5)\n                               └─▶ 注入 {source_location} 物理页码约束 + 强拒答 Prompt 生成答复\n  ④ complete()              ─▶ 结束循环，save_run_trace() 自动落盘耗时/Token 追踪\n```\n\n### 二、四大核心环节与源码参数拆解\n| 环节 | 核心源码 | 关键参数 / 机制 | 解决的核心痛点 |\n|---|---|---|---|\n| **1. 文档粗筛** (`paper_search`) | `agents/tools.py: PaperSearch` + `search.py` | **Tantivy 全文倒排索引（BM25）**，每次 `search_count=8` 篇；维护 `previous_searches` 分页 `offset`，Agent 觉得不够可换词或翻页续搜 | 避免把几百篇 PDF 的全部分块一次塞进向量检索，毫秒级锁定候选文献集合 |\n| **2. 证据精捞与浓缩** (`gather_evidence`) | `agents/tools.py: GatherEvidence` + `docs.py: aget_evidence` | ① 在命中文档的百炼 1024 维向量索引里捞出 **`evidence_k=10`** 个分块（支持 MMR 去冗余）；<br>② `summary_llm` 4 路并发逐块浓缩为 **`~100 words`** 摘要并打 **0–10 相关性分**；<br>③ 丢弃 `< 1` 分噪声块（`evidence_relevance_score_cutoff=1`） | 解决“长分块直接塞 Prompt 噪音大、Token 贵、模型抓不住冷门数字”的问题，把 5000 字原块提纯为高密度证据 |\n| **3. 受控生成与页码绑定** (`gen_answer`) | `agents/tools.py: GenerateAnswer` + `docs.py: aquery` + `ask_local.py` | 选最高分 **`answer_max_sources=5`** 条浓缩证据送入主 LLM；通过定制 `context_inner` 注入 **`Source chunk: {source_location}`**，并在 `qa` Prompt 强制要求引用 PDF 物理页码区间 | 杜绝模型拿期刊文章号（Article Number）或参考文献页码冒充证据页码，实现“打开 PDF 翻到对应页立刻核验” |\n| **4. 双轨上下文防爆炸** | `EnvironmentState` (`state.docs` / `state.session.contexts`) | 几百个 PDF 分块全部留在后台 `state.docs`；`paper_search` 只回传论文标题/年份/DOI（我们在 `ask_local.py` 开启 `return_paper_metadata=True`）+ 一行状态栏 | 即使 Agent 多轮换词搜索、反复收集证据，决策对话历史依然极度精简，不发生上下文爆炸 |\n\n### 三、我们在这条原生骨架上做的 5 项关键改造（区分“调包”与“工程落地”）\n1. **国产双模型与 Thinking 协议适配**（`ask_local.py`）：Agent 决策层显式注入 `thinking: {\"type\": \"disabled\"}` 解决 DeepSeek 思考模式与强制 `tool_choice` 冲突；百炼 `text-embedding-v4` 限流批大小收窄为 `batch_size=10`；`multimodal=False` 关闭无谓多模态调用提速降本。\n2. **物理页码强绑定与归属纠偏**（`ask_local.py` 第 114–122 行）：在 `context_inner` 显式追加 `{source_location}`，在 `qa` 提示词明令“只能用 PDF 物理页码区间，禁止用期刊文章号或参考文献页码；本地 PDF 命中即确认本地存在，不得受高校订阅提示误导”。\n3. **无证据强拒答防幻觉**：面对本地库外论文或对库内论文虚构不存在的实验/数据集，要求模型据实拒答并引用原文反驳，绝不凭预训练记忆编造。\n4. **增量入库与 4 项上游 Bug 修复**：补齐 `source_hashes.json` 四态增量同步（未变更 80 篇仅 0.51s）、修双 429 限流崩溃（`HTTPError` + `pdf_citation.py` 首页兜底）、修 Tantivy 文件名分词误删与空字典复活旧记录。\n5. **结构化可观测性（Trace）**：每次运行自动落盘 `.cache/traces/*.json`，完整记录工具链轨迹、证据条数、端到端耗时、输入/输出 Token 与费用。\n\n### 四、量化实测成绩（实验 C · `evals/local_qa_eval/` 8 题实测）\n在 16 篇本地 PDF 上运行 **5 道库内冷门细节精读题**（含 2026 IEEE TGRS 论文超参 `τ0=0.5 / τmin=0.1 / γ=0.04` 与 5 项评价指标）+ **3 道库外/虚构实验拒答题**（AlphaFold 3、虚构 MambaHSI 的 BraTS 2023 脑肿瘤实验、钙钛矿电池）：\n\n| 评测指标 | 实测结果 | 亮点说明 |\n|---|---:|---|\n| **意图路由准确率** | **8/8 (100%)** | 全部精准走 `paper_search → gather_evidence → gen_answer`，0 次误触 `compare_idea` |\n| **库内事实精读准确率** | **5/5 (100%)** | 优化器、模块结构、冷门超参全部精准命中 |\n| **PDF 物理页码引用准确率** | **5/5 (100%)** | 全部精准落到正文物理页码区间（如 `MambaHSI` 第 5–6 页、`LRCS-Mamba` 第 8–9 页） |\n| **库外/虚构指标拒答率** | **3/3 (100%)** | 问虚构 BraTS 2023 时主动引第 6–7 页原文反驳“该文仅测 4 个遥感数据集，未涉及 BraTS” |\n| **纯问答平均耗时** | **~21.5s**（含 1 题触发新入库 429 降级均耗时 24.52s） | 兼顾多步 Agent 浓缩打分与可核验精度 |\n\n### 五、一句话区分：链路一（本地精读）vs 链路三（`compare_idea` 查重）\n- **链路一（本地精读）**：用户问**具体事实**（单篇/少量本地 PDF 的公式、超参、实验对比），需要 `summary_llm` 逐块深读浓缩 + 物理页码精确定位。\n- **链路三（创新点查重）**：用户问**“我的中文 Idea 全网和本地有没有撞车”**，需要跨语言四要素拆解 + 本地混合检索与 Crossref/arXiv 三路并行召回 + 消歧去重 + 原句存在性硬校验与归属降级。",
+      "tags": [
+        "Agentic RAG",
+        "本地精读",
+        "Tantivy",
+        "BM25",
+        "物理页码溯源",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04"
+    }
+  ]
+}

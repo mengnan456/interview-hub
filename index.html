@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Agent 面试复盘与项目展示站</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #475569;
+      --text-3: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+      --sidebar-w: 278px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263244;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --text-3: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.65;
+    }
+
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 20;
+      padding: 18px 14px 16px;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 4px 6px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .brand-sub { font-size: 11px; color: var(--text-3); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+    .dot-ok { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+    .dot-pub { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); display: inline-block; }
+
+    .progress-card {
+      background: var(--surface-2); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 14px;
+    }
+    .progress-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+    .progress-bar { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--green)); border-radius: 99px; transition: width 0.3s ease; }
+
+    .nav-label {
+      font-size: 11px; font-weight: 600; color: var(--text-3);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 6px 10px 4px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; border: none; background: transparent; color: var(--text-2);
+      padding: 8px 10px; border-radius: 9px; cursor: pointer;
+      font-size: 13.5px; font-weight: 500; text-align: left;
+      transition: background 0.15s, color 0.15s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .nav-sub {
+      padding: 6px 10px 6px 28px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .nav-sub.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .nav-left { display: flex; align-items: center; gap: 8px; }
+    .nav-badge {
+      font-size: 11px; padding: 1px 7px; border-radius: 99px;
+      background: var(--surface-2); color: var(--text-3); font-weight: 600;
+    }
+    .nav-item.active .nav-badge { background: var(--primary); color: #fff; }
+
+    .sidebar-divider { height: 1px; background: var(--border); margin: 10px 6px; }
+
+    .sidebar-footer {
+      margin-top: auto; padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .foot-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+      font-size: 12px; padding: 7px 8px; border-radius: 8px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.15s;
+    }
+    .foot-btn:hover { background: var(--surface-2); color: var(--text); }
+    .foot-btn.full { grid-column: span 2; }
+
+    /* Main Content */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(246, 248, 251, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    [data-theme="dark"] .topbar { background: rgba(11, 17, 32, 0.9); }
+
+    .page-head h1 { margin: 0; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .page-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--text-3); }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search-box input {
+      width: 230px; padding: 8px 12px 8px 33px;
+      border: 1px solid var(--border); border-radius: 9px;
+      background: var(--surface); color: var(--text); font-size: 13px;
+      outline: none; transition: border-color 0.15s, width 0.2s;
+    }
+    .search-box input:focus { border-color: var(--primary); width: 270px; }
+    .search-icon { position: absolute; left: 10px; width: 15px; height: 15px; color: var(--text-3); pointer-events: none; }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 12px; border-radius: 9px; font-size: 13px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-toggle.active { background: var(--purple-soft); color: var(--purple); border-color: var(--purple); }
+
+    .subbar {
+      padding: 12px 28px 0;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+      padding: 5px 13px; border-radius: 99px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { background: var(--surface-2); color: var(--text); }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .count-info { font-size: 12.5px; color: var(--text-3); }
+
+    /* Cards Feed */
+    .feed {
+      padding: 16px 28px 56px;
+      display: flex; flex-direction: column; gap: 14px;
+      max-width: 1060px; width: 100%;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm);
+      overflow: hidden; transition: box-shadow 0.18s, border-color 0.18s;
+    }
+    .card:hover { box-shadow: var(--shadow-md); border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
+    .card.mastered { border-left: 4px solid var(--green); }
+
+    .card-header {
+      padding: 15px 18px 12px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 6px; }
+    .pill {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .pill-cat { background: var(--primary-soft); color: var(--primary); }
+    .pill-overview { background: var(--teal-soft); color: var(--teal); }
+    .pill-interview { background: var(--purple-soft); color: var(--purple); }
+    .pill-easy { background: var(--green-soft); color: var(--green); }
+    .pill-medium { background: var(--amber-soft); color: var(--amber); }
+    .pill-hard { background: var(--red-soft); color: var(--red); }
+    .pill-tag { background: var(--surface-2); color: var(--text-3); font-weight: 500; }
+
+    .card-title { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--text); }
+
+    .card-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-3);
+      padding: 5px 9px; border-radius: 8px; cursor: pointer; font-size: 12px;
+      display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+    .icon-btn.starred { color: #f59e0b; border-color: #f59e0b; background: var(--amber-soft); }
+    .icon-btn.status-mastered { color: var(--green); border-color: var(--green); background: var(--green-soft); font-weight: 600; }
+    .icon-btn.danger:hover { color: var(--red); border-color: var(--red); background: var(--red-soft); }
+
+    .card-question {
+      padding: 11px 18px; background: var(--surface-2);
+      font-size: 13.5px; color: var(--text); border-bottom: 1px solid var(--border);
+    }
+    .q-label {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      color: var(--primary); background: var(--primary-soft);
+      padding: 1px 6px; border-radius: 5px; margin-right: 7px; vertical-align: 1px;
+    }
+
+    .card-answer { padding: 16px 20px 18px; font-size: 14px; color: var(--text-2); }
+
+    .quiz-mask {
+      padding: 22px 18px; text-align: center; cursor: pointer;
+      background: repeating-linear-gradient(
+        -45deg, transparent, transparent 10px,
+        color-mix(in srgb, var(--border) 35%, transparent) 10px,
+        color-mix(in srgb, var(--border) 35%, transparent) 20px
+      );
+      color: var(--text-2); font-size: 13.5px; font-weight: 500;
+    }
+    .quiz-mask:hover { color: var(--primary); }
+
+    /* Markdown rendering */
+    .md h2 { font-size: 16px; color: var(--text); margin: 14px 0 8px; }
+    .md h3 { font-size: 14.5px; color: var(--text); margin: 14px 0 6px; border-left: 3px solid var(--primary); padding-left: 8px; }
+    .md h3:first-child, .md h2:first-child { margin-top: 2px; }
+    .md p { margin: 0 0 8px; }
+    .md p:last-child { margin-bottom: 0; }
+    .md ul, .md ol { margin: 5px 0 10px; padding-left: 22px; }
+    .md li { margin-bottom: 4px; }
+    .md strong { color: var(--text); font-weight: 600; }
+    .md blockquote {
+      margin: 10px 0; padding: 9px 13px;
+      border-left: 3px solid var(--primary); background: var(--primary-soft);
+      border-radius: 0 8px 8px 0; color: var(--text-2); font-size: 13.5px;
+    }
+    .md code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 12.5px; background: var(--surface-2); color: var(--primary);
+      padding: 1px 5px; border-radius: 5px;
+    }
+    .md pre {
+      position: relative; background: var(--code-bg); color: var(--code-text);
+      padding: 13px 14px; border-radius: 9px; overflow-x: auto;
+      margin: 10px 0; font-size: 12.5px; line-height: 1.55;
+    }
+    .md pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+    .copy-code-btn {
+      position: absolute; top: 8px; right: 8px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+      color: #e2e8f0; font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer;
+    }
+    .copy-code-btn:hover { background: rgba(255,255,255,0.18); }
+
+    .md-table-wrap { overflow-x: auto; margin: 10px 0 12px; border: 1px solid var(--border); border-radius: 9px; }
+    .md table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .md th, .md td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    .md th { background: var(--surface-2); color: var(--text); font-weight: 600; white-space: nowrap; }
+    .md tr:last-child td { border-bottom: none; }
+    .md tr:hover td { background: color-mix(in srgb, var(--primary-soft) 45%, transparent); }
+
+    .empty-state {
+      text-align: center; padding: 60px 24px;
+      background: var(--surface); border: 1px dashed var(--border);
+      border-radius: var(--radius); color: var(--text-3);
+    }
+    .empty-state h3 { margin: 0 0 8px; color: var(--text-2); font-size: 16px; }
+    .empty-state p { margin: 0; font-size: 13.5px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; width: 100%; max-width: 740px; max-height: 90vh;
+      display: flex; flex-direction: column; box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .modal-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h2 { margin: 0; font-size: 17px; }
+    .modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 8px; padding: 9px 11px; font-size: 13.5px; font-family: inherit; outline: none;
+    }
+    .field textarea {
+      min-height: 200px; resize: vertical;
+      font-family: "Cascadia Code", Consolas, "PingFang SC", monospace; line-height: 1.55;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+    .modal-footer { padding: 13px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+    .toast {
+      position: fixed; right: 24px; bottom: 24px;
+      background: var(--text); color: var(--surface);
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-md); opacity: 0; transform: translateY(10px);
+      pointer-events: none; transition: all 0.2s ease; z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Job Application Tracker */
+    .tracker-wrap {
+      padding: 16px 28px 56px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 1280px;
+      width: 100%;
+    }
+    .tracker-wrap.active { display: flex; }
+
+    .privacy-banner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: var(--primary-soft); border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+      color: var(--text-2); padding: 9px 14px; border-radius: 10px; font-size: 12.5px;
+    }
+    .privacy-banner strong { color: var(--text); }
+    .banner-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+      padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;
+    }
+    .btn-sm:hover { background: var(--surface-2); color: var(--text); }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 12px 14px; cursor: pointer;
+      transition: all 0.16s; box-shadow: var(--shadow-sm);
+    }
+    .kpi-card:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); transform: translateY(-1px); }
+    .kpi-card.active { border-color: var(--primary); background: var(--primary-soft); }
+    .kpi-label { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 5px; }
+    .kpi-val { font-size: 23px; font-weight: 700; color: var(--text); margin-top: 3px; line-height: 1.2; }
+    .kpi-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+    .kpi-val.c-blue { color: var(--primary); }
+    .kpi-val.c-amber { color: var(--amber); }
+    .kpi-val.c-green { color: var(--green); }
+    .kpi-val.c-purple { color: var(--purple); }
+
+    .quick-add-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px 14px; box-shadow: var(--shadow-sm);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .quick-add-label {
+      font-size: 12px; font-weight: 700; color: var(--primary);
+      background: var(--primary-soft); padding: 4px 9px; border-radius: 7px; white-space: nowrap;
+    }
+    .quick-input {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: inherit;
+      outline: none; min-width: 110px; flex: 1 1 130px;
+    }
+    .quick-input:focus { border-color: var(--primary); background: var(--surface); }
+    .quick-input.sm { flex: 0 1 115px; min-width: 96px; }
+
+    .tracker-controls {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .tracker-right-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sort-select {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-family: inherit; outline: none;
+    }
+    .view-switch {
+      display: inline-flex; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 2px; gap: 2px;
+    }
+    .view-switch button {
+      border: none; background: transparent; color: var(--text-3);
+      padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .view-switch button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    .apps-table-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow-x: auto;
+    }
+    .apps-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 860px; }
+    .apps-table th {
+      text-align: left; padding: 10px 12px; background: var(--surface-2);
+      color: var(--text-2); font-weight: 600; font-size: 12px;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .apps-table td {
+      padding: 11px 12px; border-bottom: 1px solid var(--border);
+      vertical-align: middle; color: var(--text-2);
+    }
+    .apps-table tr:last-child td { border-bottom: none; }
+    .apps-table tbody tr:hover td { background: color-mix(in srgb, var(--primary-soft) 35%, transparent); }
+    .apps-table tr.is-rejected td { opacity: 0.72; }
+    .apps-table tr.is-offer td { background: color-mix(in srgb, var(--green-soft) 55%, transparent); }
+
+    .star-btn {
+      border: none; background: transparent; cursor: pointer; font-size: 16px;
+      padding: 2px 4px; color: var(--text-3); line-height: 1; transition: transform 0.12s;
+    }
+    .star-btn:hover { transform: scale(1.18); }
+    .star-btn.starred { color: #f59e0b; }
+
+    .co-name { font-weight: 700; color: var(--text); font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .co-sub { font-size: 11.5px; color: var(--text-3); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .jd-link {
+      font-size: 11px; color: var(--primary); text-decoration: none;
+      background: var(--primary-soft); padding: 1px 6px; border-radius: 5px; font-weight: 500;
+    }
+    .jd-link:hover { text-decoration: underline; }
+
+    .stage-select {
+      border: 1px solid transparent; border-radius: 99px; padding: 4px 9px;
+      font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; outline: none;
+      transition: filter 0.15s;
+    }
+    .stage-select:hover { filter: brightness(0.96); }
+    .stage-wishlist { background: var(--surface-2); color: var(--text-2); border-color: var(--border); }
+    .stage-applied { background: var(--primary-soft); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 30%, transparent); }
+    .stage-test { background: var(--teal-soft); color: var(--teal); border-color: color-mix(in srgb, var(--teal) 30%, transparent); }
+    .stage-interview_1 { background: var(--amber-soft); color: var(--amber); border-color: color-mix(in srgb, var(--amber) 35%, transparent); }
+    .stage-interview_2 { background: var(--amber-soft); color: #ea580c; border-color: rgba(234, 88, 12, 0.35); }
+    [data-theme="dark"] .stage-interview_2 { color: #fb923c; }
+    .stage-interview_3 { background: var(--purple-soft); color: var(--purple); border-color: color-mix(in srgb, var(--purple) 35%, transparent); }
+    .stage-offer { background: var(--green-soft); color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
+    .stage-rejected { background: var(--red-soft); color: var(--red); border-color: color-mix(in srgb, var(--red) 30%, transparent); }
+    .stage-withdrawn { background: var(--surface-2); color: var(--text-3); border-color: var(--border); }
+
+    .date-main { font-size: 12.5px; color: var(--text); white-space: nowrap; }
+    .date-next {
+      font-size: 11.5px; margin-top: 2px; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 6px; border-radius: 5px; background: var(--amber-soft); color: var(--amber); font-weight: 600;
+    }
+    .date-next.urgent { background: var(--red-soft); color: var(--red); }
+
+    .notes-preview {
+      max-width: 240px; font-size: 12.5px; color: var(--text-2);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; cursor: pointer; line-height: 1.45;
+    }
+    .notes-preview:hover { color: var(--primary); }
+    .notes-empty { font-size: 12px; color: var(--text-3); cursor: pointer; }
+    .notes-empty:hover { color: var(--primary); }
+
+    .row-actions { display: flex; gap: 4px; white-space: nowrap; }
+
+    .apps-card-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    .app-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px 16px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 10px;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .app-card:hover { box-shadow: var(--shadow-md); border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
+    .app-card.is-offer { border-left: 4px solid var(--green); }
+    .app-card.is-rejected { opacity: 0.78; }
+    .app-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .app-card-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--text-3); }
+    .app-card-notes {
+      background: var(--surface-2); border-radius: 8px; padding: 9px 11px;
+      font-size: 12.5px; color: var(--text-2); white-space: pre-wrap; line-height: 1.55;
+    }
+    .app-card-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-3);
+    }
+
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+    .lock-gate {
+      max-width: 440px; margin: 36px auto 12px; width: 100%;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px 26px 24px;
+      box-shadow: var(--shadow-md); text-align: center;
+    }
+    .lock-icon {
+      width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 14px;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .lock-gate h2 { margin: 0 0 8px; font-size: 18px; color: var(--text); }
+    .lock-gate p { margin: 0 0 18px; font-size: 13px; color: var(--text-3); line-height: 1.6; }
+    .lock-form { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+    .lock-input {
+      width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 9px; padding: 10px 13px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    .lock-input:focus { border-color: var(--primary); background: var(--surface); }
+    .lock-error {
+      font-size: 12.5px; color: var(--red); background: var(--red-soft);
+      padding: 7px 10px; border-radius: 8px; display: none;
+    }
+    .lock-remember {
+      display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-2); cursor: pointer;
+    }
+
+    @media (max-width: 1040px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .apps-card-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar { position: static; width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .app { flex-direction: column; }
+      .main { margin-left: 0; }
+      .topbar, .subbar, .feed, .tracker-wrap { padding-left: 16px; padding-right: 16px; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">研</div>
+        <div>
+          <div class="brand-title" id="brandTitle">AI Agent 面试复盘站</div>
+          <div class="brand-sub" id="modeBadge"><span class="dot-ok"></span>连接中...</div>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-top">
+          <span>总体掌握进度</span>
+          <strong id="progressText">0 / 0</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+
+      <div class="nav-label">知识库导航</div>
+      <div id="categoryNav"></div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="nav-label">求职进度</div>
+      <button class="nav-item" id="navApplications" onclick="openApplicationsView()">
+        <span class="nav-left">📮 投递记录</span>
+        <span class="nav-badge" id="cntApplications">0</span>
+      </button>
+
+      <div class="sidebar-divider"></div>
+
+      <div id="kbStatusFilterWrap">
+        <div class="nav-label">状态筛选</div>
+        <button class="nav-item active" data-filter="all" onclick="setStatusFilter('all')">
+          <span class="nav-left">📚 全部条目</span>
+          <span class="nav-badge" id="cntFilterAll">0</span>
+        </button>
+        <button class="nav-item" data-filter="review" onclick="setStatusFilter('review')">
+          <span class="nav-left">🔥 待复习</span>
+          <span class="nav-badge" id="cntFilterReview">0</span>
+        </button>
+        <button class="nav-item" data-filter="mastered" onclick="setStatusFilter('mastered')">
+          <span class="nav-left">✅ 已掌握</span>
+          <span class="nav-badge" id="cntFilterMastered">0</span>
+        </button>
+        <button class="nav-item" data-filter="starred" onclick="setStatusFilter('starred')">
+          <span class="nav-left">⭐ 收藏重点</span>
+          <span class="nav-badge" id="cntFilterStarred">0</span>
+        </button>
+      </div>
+
+      <div id="appStatusFilterWrap" style="display:none">
+        <div class="nav-label">投递筛选</div>
+        <button class="nav-item active" data-app-filter="all" onclick="setAppStageFilter('all')">
+          <span class="nav-left">📋 全部投递</span>
+          <span class="nav-badge" id="cntAppAll">0</span>
+        </button>
+        <button class="nav-item" data-app-filter="active" onclick="setAppStageFilter('active')">
+          <span class="nav-left">🚀 流程推进中</span>
+          <span class="nav-badge" id="cntAppActive">0</span>
+        </button>
+        <button class="nav-item" data-app-filter="interviewing" onclick="setAppStageFilter('interviewing')">
+          <span class="nav-left">💬 面试中</span>
+          <span class="nav-badge" id="cntAppInterview">0</span>
+        </button>
+        <button class="nav-item" data-app-filter="offer" onclick="setAppStageFilter('offer')">
+          <span class="nav-left">🎉 已拿 Offer</span>
+          <span class="nav-badge" id="cntAppOffer">0</span>
+        </button>
+        <button class="nav-item" data-app-filter="starred" onclick="setAppStageFilter('starred')">
+          <span class="nav-left">⭐ 重点意向</span>
+          <span class="nav-badge" id="cntAppStarred">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="foot-btn" id="footExport1" onclick="handleSidebarExport1()" title="导出当前视图">导出 MD</button>
+        <button class="foot-btn" id="footExport2" onclick="handleSidebarExport2()" title="导出 JSON 备份">导出 JSON</button>
+        <button class="foot-btn full" id="themeBtn" onclick="toggleTheme()">🌙 切换深色模式</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-head">
+          <h1 id="pageTitle">全部知识库</h1>
+          <p id="pageDesc">名词解释全解 · 项目架构展示 · 面试高频自测 · 力扣刷题记录 · 投递追踪</p>
+        </div>
+        <div class="toolbar">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="searchInput" type="text" placeholder="搜索标题、问题、标签... (/)" oninput="onSearchInput()" />
+          </div>
+          <button class="btn btn-toggle kb-only" id="quizToggleBtn" onclick="toggleQuizMode()">
+            🧠 背诵自测：关
+          </button>
+          <button class="btn local-only kb-only" id="syncBtn" onclick="reloadData()" title="从本地 data.json 刷新最新内容">↻ 同步</button>
+          <button class="btn btn-primary local-only kb-only" id="addBtn" onclick="openModal()">+ 新增记录</button>
+          <button class="btn btn-primary app-only" id="addAppBtn" style="display:none" onclick="openAppModal()">+ 记录投递</button>
+        </div>
+      </header>
+
+      <div class="subbar kb-only" id="kbSubbar">
+        <div class="chip-group" id="extraFilters"></div>
+        <div class="count-info" id="countInfo"></div>
+      </div>
+
+      <section class="feed kb-only" id="feed"></section>
+
+      <!-- Job Application Tracker View -->
+      <section class="tracker-wrap" id="applicationsView">
+        <!-- Encrypted Lock Gate (Public Mode) -->
+        <div class="lock-gate" id="appsLockGate" style="display:none">
+          <div class="lock-icon">🔒</div>
+          <h2>投递记录已加密保护</h2>
+          <p>投递记录经 <strong>AES-256-GCM</strong> 端到端加密，仅在你的浏览器本地输入正确口令后解密展示（知识库与项目介绍正常免密访问）。</p>
+          <form class="lock-form" onsubmit="unlockApplications(event)">
+            <input class="lock-input" id="appsPassInput" type="password" autocomplete="current-password" placeholder="请输入解锁口令..." required />
+            <div class="lock-error" id="appsLockError"></div>
+            <label class="lock-remember">
+              <input type="checkbox" id="appsRememberPass" checked /> 在当前浏览器记住口令（下次免输）
+            </label>
+            <button class="btn btn-primary" id="appsUnlockBtn" type="submit" style="justify-content:center; padding:10px 14px;">🔓 解锁查看与编辑</button>
+          </form>
+        </div>
+
+        <div id="appsUnlockedBody" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="privacy-banner">
+            <div id="appStorageNotice">🔒 数据保存在当前浏览器，支持随时导出 CSV / JSON 备份</div>
+            <div class="banner-actions">
+              <button class="btn-sm" id="lockAppsBtn" style="display:none" onclick="lockApplications()" title="清除本机解锁状态并重新锁定">🔒 锁定</button>
+              <button class="btn-sm" onclick="exportApplications('csv')" title="导出 Excel 可直接打开的 CSV 表格">📊 导出 Excel (CSV)</button>
+              <button class="btn-sm" onclick="exportApplications('json')" title="导出 JSON 备份文件">💾 导出 JSON</button>
+              <button class="btn-sm" onclick="document.getElementById('appImportInput').click()" title="从 JSON 备份导入/合并投递记录">📥 导入 JSON</button>
+              <input type="file" id="appImportInput" accept=".json,application/json" style="display:none" onchange="importApplicationsFile(event)" />
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="appKpiGrid"></div>
+
+          <form class="quick-add-card" onsubmit="quickAddApplication(event)">
+            <span class="quick-add-label">⚡ 快速记一笔</span>
+            <input class="quick-input" id="quickCompany" type="text" placeholder="公司名称 *（如：字节跳动）" required />
+            <input class="quick-input" id="quickRole" type="text" placeholder="岗位（如：AI Agent 实习）" />
+            <input class="quick-input sm" id="quickCity" type="text" placeholder="城市" />
+            <input class="quick-input sm" id="quickChannel" type="text" list="channelPresets" placeholder="投递渠道" />
+            <select class="quick-input sm" id="quickStage">
+              <option value="applied" selected>📨 已投递</option>
+              <option value="wishlist">📌 待投递</option>
+              <option value="test">📝 笔试/测评</option>
+              <option value="interview_1">💬 一面</option>
+              <option value="interview_2">💬 二面</option>
+              <option value="interview_3">🔥 三面/HR面</option>
+              <option value="offer">🎉 已拿 Offer</option>
+            </select>
+            <button class="btn btn-primary" type="submit" style="padding:7px 14px; font-size:13px;">+ 添加</button>
+          </form>
+
+          <div class="tracker-controls">
+            <div class="chip-group" id="appFilterChips"></div>
+            <div class="tracker-right-ctrl">
+              <select class="sort-select" id="appSortSelect" onchange="setAppSort(this.value)">
+                <option value="applied_desc">按投递日期（最新）</option>
+                <option value="next_asc">按最近面试/截止</option>
+                <option value="stage_desc">按进度靠前优先</option>
+                <option value="updated_desc">按最近编辑</option>
+              </select>
+              <div class="view-switch">
+                <button id="appViewTableBtn" class="active" onclick="setAppViewMode('table')">📋 表格</button>
+                <button id="appViewCardBtn" onclick="setAppViewMode('card')">🃏 卡片</button>
+              </div>
+              <span class="count-info" id="appCountInfo"></span>
+            </div>
+          </div>
+
+          <div id="appsContainer"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <datalist id="channelPresets">
+    <option value="官网投递"></option>
+    <option value="BOSS直聘"></option>
+    <option value="内推"></option>
+    <option value="牛客"></option>
+    <option value="实习僧"></option>
+    <option value="小红书/脉脉"></option>
+    <option value="猎头"></option>
+  </datalist>
+
+  <!-- Add / Edit Application Modal -->
+  <div class="modal-backdrop" id="appModalBackdrop" onclick="if(event.target===this) closeAppModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="appModalTitle">新增投递记录</h2>
+        <button class="icon-btn" onclick="closeAppModal()">✕ 关闭</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="appEditId" />
+        <div class="form-row">
+          <div class="field">
+            <label>公司名称 *</label>
+            <input id="appFieldCompany" type="text" placeholder="例如：字节跳动 / MiniMax / 阿里通义" />
+          </div>
+          <div class="field">
+            <label>投递岗位</label>
+            <input id="appFieldRole" type="text" placeholder="例如：AI Agent 算法实习生 / LLM 应用开发" />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="field">
+            <label>当前进度</label>
+            <select id="appFieldStage">
+              <option value="wishlist">📌 待投递</option>
+              <option value="applied" selected>📨 已投递</option>
+              <option value="test">📝 笔试/测评</option>
+              <option value="interview_1">💬 一面</option>
+              <option value="interview_2">💬 二面</option>
+              <option value="interview_3">🔥 三面/HR面</option>
+              <option value="offer">🎉 已拿 Offer</option>
+              <option value="rejected">❌ 已挂/结束</option>
+              <option value="withdrawn">⚪ 放弃/暂缓</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>岗位类型</label>
+            <select id="appFieldJobType">
+              <option value="实习">实习</option>
+              <option value="日常实习">日常实习</option>
+              <option value="暑期实习">暑期实习</option>
+              <option value="校招">校招</option>
+              <option value="社招">社招</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>工作城市</label>
+            <input id="appFieldCity" type="text" placeholder="北京 / 上海 / 杭州 / 深圳" />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="field">
+            <label>投递日期</label>
+            <input id="appFieldAppliedDate" type="date" />
+          </div>
+          <div class="field">
+            <label>下次面试 / 截止日期</label>
+            <input id="appFieldNextDate" type="date" />
+          </div>
+          <div class="field">
+            <label>投递渠道</label>
+            <input id="appFieldChannel" type="text" list="channelPresets" placeholder="官网 / BOSS / 内推" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label>薪资 / 待遇</label>
+            <input id="appFieldSalary" type="text" placeholder="例如：400/天 + 1500房补 或 30k×16" />
+          </div>
+          <div class="field">
+            <label>内推人 / HR 联系</label>
+            <input id="appFieldContact" type="text" placeholder="例如：张学长内推 / HR微信 xxx" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>投递链接 / JD 链接</label>
+          <input id="appFieldLink" type="url" placeholder="https://jobs.bytedance.com/..." />
+        </div>
+
+        <div class="field">
+          <label>岗位备注 / 面试复盘（可记录 JD 要求、各轮面经、提问重点与跟进事项）</label>
+          <textarea id="appFieldNotes" style="min-height:135px" placeholder="例如：&#10;- JD 重点：LangGraph、RAG 检索优化、工具调用&#10;- 一面问了 PaperQA2 的三层摘要和防幻觉机制，回答得不错&#10;- 待跟进：周五前发 thank-you 问进度"></textarea>
+        </div>
+
+        <div style="display:flex; gap:18px; align-items:center; font-size:13px; color:var(--text-2);">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="appFieldStarred" /> ⭐ 标为重点意向公司
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeAppModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveApplication()">保存记录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Modal (Local Edit Mode) -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">新增复习记录</h2>
+        <button class="icon-btn" onclick="closeModal()">✕ 关闭</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editId" />
+        <div class="form-row">
+          <div class="field">
+            <label>所属栏目</label>
+            <select id="fieldCategory" onchange="onCategoryChange()">
+              <option value="glossary">名词解释</option>
+              <option value="project1">项目 1</option>
+              <option value="project2">项目 2</option>
+              <option value="leetcode">力扣刷题</option>
+            </select>
+          </div>
+          <div class="field" id="sectionFieldWrap" style="display:none">
+            <label>内容分区</label>
+            <select id="fieldSection">
+              <option value="overview">📄 项目介绍（给他人展示）</option>
+              <option value="interview">🎯 面试准备（高频追问自测）</option>
+            </select>
+          </div>
+          <div class="field" id="tagsFieldWrap">
+            <label>标签（英文逗号分隔）</label>
+            <input id="fieldTags" type="text" placeholder="例如：RAG, 混合检索, 必背" />
+          </div>
+        </div>
+
+        <div class="form-row" id="lcExtraRow" style="display:none">
+          <div class="field">
+            <label>力扣题号</label>
+            <input id="fieldLcNum" type="text" placeholder="例如：146" />
+          </div>
+          <div class="field">
+            <label>题目难度</label>
+            <select id="fieldDifficulty">
+              <option value="Easy">Easy（简单）</option>
+              <option value="Medium" selected>Medium（中等）</option>
+              <option value="Hard">Hard（困难）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>标题 *</label>
+          <input id="fieldTitle" type="text" placeholder="例如：MMR（最大边际相关性）" />
+        </div>
+
+        <div class="field">
+          <label>面试提问 / 导语 / 题意</label>
+          <input id="fieldQuestion" type="text" placeholder="面试官会怎么问？或本节介绍核心问题" />
+        </div>
+
+        <div class="field">
+          <label>正文内容（支持 Markdown 标题、表格、列表、引用与 ```代码块）</label>
+          <textarea id="fieldAnswer" placeholder="支持 ### 小标题、**加粗**、| 表格 |、列表和 ```python 代码块"></textarea>
+        </div>
+
+        <div style="display:flex; gap:18px; align-items:center; font-size:13px; color:var(--text-2);">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="fieldStarred" /> ⭐ 标为重点收藏
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="fieldMastered" /> ✅ 已掌握
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveItem()">保存到本地 data.json</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CAT_ICONS = {
+      all: '🗂️',
+      glossary: '📖',
+      project1: '🧩',
+      project2: '🔬',
+      leetcode: '💻'
+    };
+    const SEC_ICONS = {
+      overview: '📄',
+      interview: '🎯'
+    };
+    const PROGRESS_STORAGE_KEY = 'interview_hub_public_progress_v2';
+    const APPS_STORAGE_KEY = 'interview_hub_applications_v1';
+
+    const APP_STAGES = [
+      { id: 'wishlist',    label: '📌 待投递',      short: '待投递',    rank: 1 },
+      { id: 'applied',     label: '📨 已投递',      short: '已投递',    rank: 2 },
+      { id: 'test',        label: '📝 笔试/测评',   short: '笔试/测评', rank: 3 },
+      { id: 'interview_1', label: '💬 一面',        short: '一面',      rank: 4 },
+      { id: 'interview_2', label: '💬 二面',        short: '二面',      rank: 5 },
+      { id: 'interview_3', label: '🔥 三面/HR面',   short: '三面/HR面', rank: 6 },
+      { id: 'offer',       label: '🎉 已拿 Offer',  short: 'Offer',     rank: 7 },
+      { id: 'rejected',    label: '❌ 已挂/结束',   short: '已挂/结束', rank: 0 },
+      { id: 'withdrawn',   label: '⚪ 放弃/暂缓',   short: '放弃/暂缓', rank: 0 }
+    ];
+    const APP_STAGE_MAP = Object.fromEntries(APP_STAGES.map(s => [s.id, s]));
+    const INTERVIEW_STAGES = new Set(['interview_1', 'interview_2', 'interview_3']);
+    const ACTIVE_STAGES = new Set(['applied', 'test', 'interview_1', 'interview_2', 'interview_3']);
+
+    let state = {
+      mode: 'public', // 'local' (server.py read/write) | 'public' (static hosting)
+      activeView: 'kb', // 'kb' | 'applications'
+      categories: [],
+      items: [],
+      applications: [],
+      appsLocked: false,
+      appsEncryptedPayload: null,
+      activeCategory: 'all',
+      activeSection: 'all',
+      statusFilter: 'all',
+      lcDiffFilter: 'all',
+      quizMode: false,
+      revealedIds: new Set(),
+      appStageFilter: 'all',
+      appSort: 'applied_desc',
+      appViewMode: localStorage.getItem('hub_app_view_mode') || 'table'
+    };
+
+    function todayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function isSafeUrl(url) {
+      if (!url) return false;
+      return /^https?:\/\//i.test(url.trim());
+    }
+
+    function genAppId() {
+      return 'app-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderInline(text) {
+      let s = escapeHtml(text);
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return s;
+    }
+
+    function parseTableRow(line) {
+      let t = line.trim();
+      if (t.startsWith('|')) t = t.slice(1);
+      if (t.endsWith('|') && !t.endsWith('\\|')) t = t.slice(0, -1);
+      const cells = [];
+      let cur = '';
+      for (let i = 0; i < t.length; i++) {
+        if (t[i] === '\\' && t[i + 1] === '|') {
+          cur += '|';
+          i++;
+        } else if (t[i] === '|') {
+          cells.push(cur.trim());
+          cur = '';
+        } else {
+          cur += t[i];
+        }
+      }
+      cells.push(cur.trim());
+      return cells;
+    }
+
+    function isTableSeparator(line) {
+      const cells = parseTableRow(line);
+      return cells.length > 0 && cells.every(c => /^:?-{2,}:?$/.test(c));
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return '<p style="color:var(--text-3)">暂无内容</p>';
+      const lines = md.replace(/\r\n/g, '\n').split('\n');
+      let html = [];
+      let inCode = false, codeLang = '', codeBuf = [];
+      let listType = null;
+
+      function closeList() {
+        if (listType) { html.push(listType === 'ul' ? '</ul>' : '</ol>'); listType = null; }
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (line.trim().startsWith('```')) {
+          closeList();
+          if (!inCode) {
+            inCode = true;
+            codeLang = line.trim().slice(3).trim();
+            codeBuf = [];
+          } else {
+            const rawCode = codeBuf.join('\n');
+            const encoded = encodeURIComponent(rawCode);
+            html.push(
+              `<pre><button class="copy-code-btn" onclick="copyCode(this, '${encoded}')">复制${codeLang ? ' ' + escapeHtml(codeLang) : ''}</button><code>${escapeHtml(rawCode)}</code></pre>`
+            );
+            inCode = false; codeBuf = []; codeLang = '';
+          }
+          continue;
+        }
+        if (inCode) { codeBuf.push(line); continue; }
+
+        const trimmed = line.trim();
+        if (!trimmed) { closeList(); continue; }
+
+        // Markdown GFM table detection
+        if (trimmed.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+          closeList();
+          const headers = parseTableRow(trimmed);
+          const aligns = parseTableRow(lines[i + 1]).map(c => {
+            if (c.startsWith(':') && c.endsWith(':')) return 'center';
+            if (c.endsWith(':')) return 'right';
+            return 'left';
+          });
+          i += 1;
+          let rows = [];
+          while (i + 1 < lines.length && lines[i + 1].trim().includes('|') && lines[i + 1].trim() !== '') {
+            i += 1;
+            rows.push(parseTableRow(lines[i]));
+          }
+          const thead = '<thead><tr>' + headers.map((h, idx) =>
+            `<th style="text-align:${aligns[idx] || 'left'}">${renderInline(h)}</th>`
+          ).join('') + '</tr></thead>';
+          const tbody = '<tbody>' + rows.map(r =>
+            '<tr>' + headers.map((_, idx) =>
+              `<td style="text-align:${aligns[idx] || 'left'}">${renderInline(r[idx] || '')}</td>`
+            ).join('') + '</tr>'
+          ).join('') + '</tbody>';
+          html.push(`<div class="md-table-wrap"><table>${thead}${tbody}</table></div>`);
+          continue;
+        }
+
+        if (/^###\s+/.test(trimmed)) {
+          closeList(); html.push(`<h3>${renderInline(trimmed.replace(/^###\s+/, ''))}</h3>`); continue;
+        }
+        if (/^##\s+/.test(trimmed)) {
+          closeList(); html.push(`<h2>${renderInline(trimmed.replace(/^##\s+/, ''))}</h2>`); continue;
+        }
+        if (/^>\s?/.test(trimmed)) {
+          closeList(); html.push(`<blockquote>${renderInline(trimmed.replace(/^>\s?/, ''))}</blockquote>`); continue;
+        }
+        if (/^[-*]\s+/.test(trimmed)) {
+          if (listType !== 'ul') { closeList(); html.push('<ul>'); listType = 'ul'; }
+          html.push(`<li>${renderInline(trimmed.replace(/^[-*]\s+/, ''))}</li>`); continue;
+        }
+        if (/^\d+\.\s+/.test(trimmed)) {
+          const num = parseInt(trimmed, 10);
+          if (listType !== 'ol') { closeList(); html.push(num > 1 ? `<ol start="${num}">` : '<ol>'); listType = 'ol'; }
+          html.push(`<li>${renderInline(trimmed.replace(/^\d+\.\s+/, ''))}</li>`); continue;
+        }
+        closeList();
+        html.push(`<p>${renderInline(line)}</p>`);
+      }
+      closeList();
+      if (inCode) {
+        html.push(`<pre><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`);
+      }
+      return html.join('');
+    }
+
+    window.copyCode = function(btn, encoded) {
+      navigator.clipboard.writeText(decodeURIComponent(encoded)).then(() => {
+        const old = btn.textContent;
+        btn.textContent = '已复制 ✓';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    };
+
+    function loadPublicProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(PROGRESS_STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function savePublicProgress(id, patch) {
+      const map = loadPublicProgress();
+      map[id] = { ...(map[id] || {}), ...patch };
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    const APPS_DELETED_STORAGE_KEY = 'interview_hub_applications_deleted_v1';
+    const APPS_PASS_REMEMBER_KEY = 'hub_apps_pass_remember_v1';
+    const APPS_PASS_SESSION_KEY = 'hub_apps_pass_session_v1';
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function decryptApplicationsPayload(encObj, passphrase) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('当前页面非 HTTPS 环境，浏览器不支持本地解密');
+      }
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(passphrase),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+      );
+      const aesKey = await crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: b64ToBytes(encObj.salt),
+          iterations: Number(encObj.iterations) || 200000,
+          hash: 'SHA-256'
+        },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBytes(encObj.iv) },
+        aesKey,
+        b64ToBytes(encObj.ciphertext)
+      );
+      const text = new TextDecoder().decode(plainBuf);
+      const parsed = JSON.parse(text);
+      return Array.isArray(parsed) ? parsed : (Array.isArray(parsed.applications) ? parsed.applications : []);
+    }
+
+    function mergeSeededAndLocalApps(seeded) {
+      const deletedIds = loadDeletedAppIds();
+      const localApps = loadLocalStorageApps();
+      const mergedMap = new Map();
+      for (const a of seeded) {
+        if (a && a.id && !deletedIds.has(a.id)) mergedMap.set(a.id, a);
+      }
+      for (const a of localApps) {
+        if (a && a.id) mergedMap.set(a.id, a);
+      }
+      return Array.from(mergedMap.values());
+    }
+
+    function loadLocalStorageApps() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(APPS_STORAGE_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalStorageApps(apps) {
+      localStorage.setItem(APPS_STORAGE_KEY, JSON.stringify(apps));
+    }
+
+    function loadDeletedAppIds() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(APPS_DELETED_STORAGE_KEY) || '[]');
+        return new Set(Array.isArray(raw) ? raw : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function markAppDeletedLocally(id) {
+      const set = loadDeletedAppIds();
+      set.add(id);
+      localStorage.setItem(APPS_DELETED_STORAGE_KEY, JSON.stringify(Array.from(set)));
+    }
+
+    async function loadApplications() {
+      state.appsLocked = false;
+      state.appsEncryptedPayload = null;
+      if (state.mode === 'local') {
+        try {
+          const res = await fetch('/api/applications', { cache: 'no-store' });
+          if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+            const payload = await res.json();
+            state.applications = Array.isArray(payload.applications) ? payload.applications : [];
+            return;
+          }
+        } catch {
+          // fall back to static/localStorage
+        }
+      }
+      // Static hosting: prefer AES-256-GCM encrypted ./applications.enc.json
+      try {
+        const res = await fetch('./applications.enc.json', { cache: 'no-store' });
+        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+          const encObj = await res.json();
+          if (encObj && encObj.ciphertext && encObj.salt && encObj.iv) {
+            state.appsEncryptedPayload = encObj;
+            const savedPass = sessionStorage.getItem(APPS_PASS_SESSION_KEY) || localStorage.getItem(APPS_PASS_REMEMBER_KEY) || '';
+            if (savedPass) {
+              try {
+                const seeded = await decryptApplicationsPayload(encObj, savedPass);
+                state.applications = mergeSeededAndLocalApps(seeded);
+                state.appsLocked = false;
+                return;
+              } catch {
+                sessionStorage.removeItem(APPS_PASS_SESSION_KEY);
+                localStorage.removeItem(APPS_PASS_REMEMBER_KEY);
+              }
+            }
+            state.applications = [];
+            state.appsLocked = true;
+            return;
+          }
+        }
+      } catch {
+        // No encrypted payload; fall through to localStorage
+      }
+      state.applications = loadLocalStorageApps();
+    }
+
+    async function unlockApplications(e) {
+      e.preventDefault();
+      const input = document.getElementById('appsPassInput');
+      const errEl = document.getElementById('appsLockError');
+      const btn = document.getElementById('appsUnlockBtn');
+      const pass = input.value;
+      if (!pass || !state.appsEncryptedPayload) return;
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = '解密中...';
+      try {
+        const seeded = await decryptApplicationsPayload(state.appsEncryptedPayload, pass);
+        sessionStorage.setItem(APPS_PASS_SESSION_KEY, pass);
+        if (document.getElementById('appsRememberPass').checked) {
+          localStorage.setItem(APPS_PASS_REMEMBER_KEY, pass);
+        } else {
+          localStorage.removeItem(APPS_PASS_REMEMBER_KEY);
+        }
+        input.value = '';
+        state.applications = mergeSeededAndLocalApps(seeded);
+        state.appsLocked = false;
+        renderAll();
+        showToast('🔓 解锁成功');
+      } catch (err) {
+        errEl.textContent = '口令不正确，无法解密，请重新输入';
+        errEl.style.display = 'block';
+        input.select();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔓 解锁查看与编辑';
+      }
+    }
+
+    function lockApplications() {
+      if (!state.appsEncryptedPayload) return;
+      sessionStorage.removeItem(APPS_PASS_SESSION_KEY);
+      localStorage.removeItem(APPS_PASS_REMEMBER_KEY);
+      state.applications = [];
+      state.appsLocked = true;
+      renderAll();
+      showToast('🔒 已重新锁定投递记录');
+    }
+
+    function applyModeUI() {
+      const isLocal = state.mode === 'local';
+      const isAppView = state.activeView === 'applications';
+      const isLocked = isAppView && state.appsLocked;
+
+      document.querySelectorAll('.kb-only').forEach(el => {
+        if (el.classList.contains('local-only')) {
+          el.style.display = (!isAppView && isLocal) ? '' : 'none';
+        } else {
+          el.style.display = isAppView ? 'none' : '';
+        }
+      });
+      document.querySelectorAll('.app-only').forEach(el => {
+        el.style.display = (isAppView && !isLocked) ? '' : 'none';
+      });
+      document.getElementById('applicationsView').classList.toggle('active', isAppView);
+      document.getElementById('appsLockGate').style.display = isLocked ? 'block' : 'none';
+      document.getElementById('appsUnlockedBody').style.display = isLocked ? 'none' : 'flex';
+      document.getElementById('lockAppsBtn').style.display = (!isLocal && state.appsEncryptedPayload && !state.appsLocked) ? '' : 'none';
+
+      document.getElementById('kbStatusFilterWrap').style.display = isAppView ? 'none' : '';
+      document.getElementById('appStatusFilterWrap').style.display = (isAppView && !isLocked) ? '' : 'none';
+
+      const searchInput = document.getElementById('searchInput');
+      searchInput.placeholder = isAppView
+        ? '搜索公司、岗位、城市、备注... (/)'
+        : '搜索标题、问题、标签... (/)';
+
+      const badge = document.getElementById('modeBadge');
+      badge.innerHTML = isLocal
+        ? '<span class="dot-ok"></span>本地编辑模式 · 同步本地文件'
+        : '<span class="dot-pub"></span>公开展示站 · 投递加密保护';
+
+      const notice = document.getElementById('appStorageNotice');
+      if (notice) {
+        notice.innerHTML = isLocal
+          ? '💾 <strong>本地落盘模式</strong>：增删改实时保存到 <code>interview_hub/applications.json</code>，运行 <code>deploy_pages.py</code> 加密同步上线'
+          : '🔓 <strong>已解密（AES-256-GCM 端到端加密）</strong>：在网页上的新增/修改实时保存在本机浏览器，随时可点「🔒 锁定」或导出 CSV / JSON';
+      }
+
+      document.getElementById('footExport1').textContent = isAppView ? '导出 CSV' : '导出 MD';
+      document.getElementById('footExport2').textContent = isAppView ? '备份 JSON' : '导出 JSON';
+    }
+
+    async function loadData() {
+      let data = null;
+      const forceStatic = new URLSearchParams(window.location.search).get('mode') === 'public';
+      if (!forceStatic) {
+        try {
+          const res = await fetch('/api/data', { cache: 'no-store' });
+          if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+            data = await res.json();
+            state.mode = 'local';
+          }
+        } catch {
+          // Fall through to static ./data.json
+        }
+      }
+      if (!data) {
+        try {
+          const res = await fetch('./data.json', { cache: 'no-store' });
+          data = await res.json();
+        } catch {
+          data = { categories: [], items: [] };
+        }
+        state.mode = 'public';
+        const progress = loadPublicProgress();
+        (data.items || []).forEach(it => {
+          if (progress[it.id]) {
+            if (progress[it.id].status) it.status = progress[it.id].status;
+            if (typeof progress[it.id].starred === 'boolean') it.starred = progress[it.id].starred;
+          }
+        });
+      }
+      state.categories = data.categories || [];
+      state.items = data.items || [];
+      if (data.site_title) {
+        document.title = data.site_title;
+        document.getElementById('brandTitle').textContent = data.site_title.replace('与项目展示站', '');
+      }
+      await loadApplications();
+      const params = new URLSearchParams(window.location.search);
+      if (window.location.hash === '#applications' || params.get('tab') === 'applications') {
+        state.activeView = 'applications';
+      }
+      applyModeUI();
+      renderAll();
+    }
+
+    async function reloadData() {
+      await loadData();
+      showToast('已同步最新数据');
+    }
+
+    function getScopedItems() {
+      return state.items.filter(it => {
+        if (state.activeCategory !== 'all' && it.category !== state.activeCategory) return false;
+        if (state.activeSection !== 'all' && (it.section || '') !== state.activeSection) return false;
+        return true;
+      });
+    }
+
+    function renderSidebar() {
+      const total = state.items.length;
+      const mastered = state.items.filter(x => x.status === 'mastered').length;
+      const pct = total ? Math.round((mastered / total) * 100) : 0;
+      document.getElementById('progressText').textContent = `${mastered} / ${total} (${pct}%)`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      const isKb = state.activeView === 'kb';
+      const nav = document.getElementById('categoryNav');
+      let html = `
+        <button class="nav-item ${isKb && state.activeCategory === 'all' ? 'active' : ''}" onclick="setNav('all', 'all')">
+          <span class="nav-left">${CAT_ICONS.all} 全部知识库</span>
+          <span class="nav-badge">${total}</span>
+        </button>`;
+
+      for (const c of state.categories) {
+        const catItems = state.items.filter(x => x.category === c.id);
+        const isParentActive = isKb && state.activeCategory === c.id && state.activeSection === 'all';
+        html += `
+          <button class="nav-item ${isParentActive ? 'active' : ''}" onclick="setNav('${c.id}', 'all')">
+            <span class="nav-left">${CAT_ICONS[c.id] || '📄'} ${escapeHtml(c.name)}</span>
+            <span class="nav-badge">${catItems.length}</span>
+          </button>`;
+        if (c.sections && c.sections.length) {
+          for (const sec of c.sections) {
+            const secCnt = catItems.filter(x => (x.section || '') === sec.id).length;
+            const isSubActive = isKb && state.activeCategory === c.id && state.activeSection === sec.id;
+            html += `
+              <button class="nav-item nav-sub ${isSubActive ? 'active' : ''}" onclick="setNav('${c.id}', '${sec.id}')">
+                <span class="nav-left">${SEC_ICONS[sec.id] || '•'} ${escapeHtml(sec.name)}</span>
+                <span class="nav-badge">${secCnt}</span>
+              </button>`;
+          }
+        }
+      }
+      nav.innerHTML = html;
+
+      document.getElementById('navApplications').classList.toggle('active', !isKb);
+      document.getElementById('cntApplications').textContent = state.appsLocked ? '🔒' : state.applications.length;
+
+      const scoped = getScopedItems();
+      document.getElementById('cntFilterAll').textContent = scoped.length;
+      document.getElementById('cntFilterReview').textContent = scoped.filter(x => x.status !== 'mastered').length;
+      document.getElementById('cntFilterMastered').textContent = scoped.filter(x => x.status === 'mastered').length;
+      document.getElementById('cntFilterStarred').textContent = scoped.filter(x => x.starred).length;
+
+      document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === state.statusFilter);
+      });
+
+      const apps = state.applications;
+      document.getElementById('cntAppAll').textContent = apps.length;
+      document.getElementById('cntAppActive').textContent = apps.filter(a => ACTIVE_STAGES.has(a.stage)).length;
+      document.getElementById('cntAppInterview').textContent = apps.filter(a => INTERVIEW_STAGES.has(a.stage)).length;
+      document.getElementById('cntAppOffer').textContent = apps.filter(a => a.stage === 'offer').length;
+      document.getElementById('cntAppStarred').textContent = apps.filter(a => a.starred).length;
+
+      document.querySelectorAll('[data-app-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.appFilter === state.appStageFilter);
+      });
+    }
+
+    function renderHeader() {
+      if (state.activeView === 'applications') {
+        document.getElementById('pageTitle').textContent = '📮 投递记录';
+        document.getElementById('pageDesc').textContent = '记录投递公司、岗位、薪资、各轮面试进度与面经复盘 · 随时在线可编辑';
+        return;
+      }
+      const cat = state.categories.find(c => c.id === state.activeCategory);
+      let title = '全部知识库';
+      let desc = '名词解释全解 · 项目架构展示 · 面试高频自测 · 力扣刷题记录';
+      if (cat) {
+        const sec = (cat.sections || []).find(s => s.id === state.activeSection);
+        title = sec ? `${cat.name} · ${sec.name}` : cat.name;
+        desc = sec ? sec.description : cat.description;
+      }
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('pageDesc').textContent = desc;
+
+      const extra = document.getElementById('extraFilters');
+      if (cat && cat.sections && cat.sections.length) {
+        const chips = [{ id: 'all', name: '全部内容' }, ...cat.sections];
+        extra.innerHTML = chips.map(s =>
+          `<button class="chip ${state.activeSection === s.id ? 'active' : ''}" onclick="setNav('${cat.id}', '${s.id}')">${SEC_ICONS[s.id] ? SEC_ICONS[s.id] + ' ' : ''}${escapeHtml(s.name)}</button>`
+        ).join('');
+      } else if (state.activeCategory === 'leetcode') {
+        extra.innerHTML = ['all', 'Easy', 'Medium', 'Hard'].map(d => {
+          const label = d === 'all' ? '全部难度' : d;
+          return `<button class="chip ${state.lcDiffFilter === d ? 'active' : ''}" onclick="setLcDiff('${d}')">${label}</button>`;
+        }).join('');
+      } else {
+        extra.innerHTML = '';
+      }
+    }
+
+    function getFilteredItems() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      return getScopedItems().filter(it => {
+        if (state.statusFilter === 'review' && it.status === 'mastered') return false;
+        if (state.statusFilter === 'mastered' && it.status !== 'mastered') return false;
+        if (state.statusFilter === 'starred' && !it.starred) return false;
+        if (state.activeCategory === 'leetcode' && state.lcDiffFilter !== 'all' && it.difficulty !== state.lcDiffFilter) return false;
+        if (q) {
+          const hay = [it.title, it.question, it.answer, it.lc_number, (it.tags || []).join(' ')].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderFeed() {
+      const items = getFilteredItems();
+      document.getElementById('countInfo').textContent = `当前显示 ${items.length} 条记录`;
+      const feed = document.getElementById('feed');
+
+      if (!items.length) {
+        if (state.activeCategory === 'leetcode' && state.items.filter(x => x.category === 'leetcode').length === 0) {
+          feed.innerHTML = `
+            <div class="empty-state">
+              <h3>💻 力扣刷题栏目已预留</h3>
+              <p>等你后面开始刷题后，把刷到的题号、思路和代码发我（或在本地点击「+ 新增记录」），就能按难度与标签持续沉淀在这里。</p>
+            </div>`;
+        } else {
+          feed.innerHTML = `
+            <div class="empty-state">
+              <h3>当前筛选条件下没有记录</h3>
+              <p>可以切换左侧栏目或清空搜索关键词查看其它内容。</p>
+            </div>`;
+        }
+        return;
+      }
+
+      const catMap = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
+      const secLabelMap = { overview: '📄 项目介绍', interview: '🎯 面试准备' };
+      const isLocal = state.mode === 'local';
+
+      feed.innerHTML = items.map(it => {
+        const isMastered = it.status === 'mastered';
+        const secPill = it.section && secLabelMap[it.section]
+          ? `<span class="pill pill-${it.section}">${secLabelMap[it.section]}</span>`
+          : '';
+        const diffPill = it.category === 'leetcode' && it.difficulty
+          ? `<span class="pill pill-${it.difficulty.toLowerCase()}">${escapeHtml(it.difficulty)}</span>`
+          : '';
+        const tagsHtml = (it.tags || []).map(t => `<span class="pill pill-tag">#${escapeHtml(t)}</span>`).join('');
+        const masked = state.quizMode && !state.revealedIds.has(it.id);
+        const qBadge = it.category === 'leetcode' ? '题意' : (it.section === 'overview' ? '导语' : '提问');
+
+        return `
+          <article class="card ${isMastered ? 'mastered' : ''}">
+            <div class="card-header">
+              <div>
+                <div class="card-meta">
+                  <span class="pill pill-cat">${escapeHtml(catMap[it.category] || it.category)}</span>
+                  ${secPill}
+                  ${diffPill}
+                  ${tagsHtml}
+                </div>
+                <h3 class="card-title">${escapeHtml(it.title)}</h3>
+              </div>
+              <div class="card-actions">
+                <button class="icon-btn ${it.starred ? 'starred' : ''}" onclick="toggleStar('${it.id}')" title="收藏重点">
+                  ${it.starred ? '⭐' : '☆'}
+                </button>
+                <button class="icon-btn ${isMastered ? 'status-mastered' : ''}" onclick="toggleStatus('${it.id}')">
+                  ${isMastered ? '✓ 已掌握' : '待复习'}
+                </button>
+                ${isLocal ? `<button class="icon-btn" onclick="openModal('${it.id}')">编辑</button>` : ''}
+                ${isLocal ? `<button class="icon-btn danger" onclick="deleteItem('${it.id}')">删除</button>` : ''}
+              </div>
+            </div>
+            ${it.question ? `<div class="card-question"><span class="q-label">${qBadge}</span>${renderInline(it.question)}</div>` : ''}
+            ${masked
+              ? `<div class="quiz-mask" onclick="revealCard('${it.id}')">🙈 背诵自测模式已隐藏内容 — 先自己复述一遍，点击展开核对</div>`
+              : `<div class="card-answer md">${renderMarkdown(it.answer)}</div>`
+            }
+          </article>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      applyModeUI();
+      renderSidebar();
+      renderHeader();
+      if (state.activeView === 'applications') {
+        renderApplications();
+      } else {
+        renderFeed();
+      }
+    }
+
+    function onSearchInput() {
+      if (state.activeView === 'applications') {
+        renderApplications();
+      } else {
+        renderFeed();
+      }
+    }
+
+    function handleSidebarExport1() {
+      if (state.activeView === 'applications') exportApplications('csv');
+      else exportNotes('md');
+    }
+
+    function handleSidebarExport2() {
+      if (state.activeView === 'applications') exportApplications('json');
+      else exportNotes('json');
+    }
+
+    function setNav(catId, secId = 'all') {
+      state.activeView = 'kb';
+      state.activeCategory = catId;
+      state.activeSection = secId;
+      state.lcDiffFilter = 'all';
+      if (window.location.hash === '#applications') {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      renderAll();
+    }
+
+    function openApplicationsView() {
+      state.activeView = 'applications';
+      if (window.location.hash !== '#applications') {
+        history.replaceState(null, '', window.location.pathname + window.location.search + '#applications');
+      }
+      renderAll();
+      if (state.appsLocked) {
+        setTimeout(() => {
+          const inp = document.getElementById('appsPassInput');
+          if (inp) inp.focus();
+        }, 40);
+      }
+    }
+
+    function setStatusFilter(f) {
+      state.activeView = 'kb';
+      state.statusFilter = f;
+      renderAll();
+    }
+
+    function setLcDiff(d) {
+      state.lcDiffFilter = d;
+      renderHeader();
+      renderFeed();
+    }
+
+    /* ================= Job Application Tracker ================= */
+
+    function setAppStageFilter(f) {
+      state.appStageFilter = f;
+      renderSidebar();
+      renderApplications();
+    }
+
+    function setAppSort(s) {
+      state.appSort = s;
+      renderApplications();
+    }
+
+    function setAppViewMode(m) {
+      state.appViewMode = m;
+      localStorage.setItem('hub_app_view_mode', m);
+      renderApplications();
+    }
+
+    function getDaysUntil(dateStr) {
+      if (!dateStr) return null;
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      const target = new Date(parts[0], parts[1] - 1, parts[2]);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((target - today) / 86400000);
+    }
+
+    function formatNextDateBadge(app) {
+      if (!app.next_date) return '';
+      if (app.stage === 'rejected' || app.stage === 'withdrawn') {
+        return `<div class="co-sub">节点 ${escapeHtml(app.next_date)}</div>`;
+      }
+      const diff = getDaysUntil(app.next_date);
+      let suffix = '';
+      let urgent = false;
+      if (diff === 0) { suffix = ' · 今天'; urgent = true; }
+      else if (diff === 1) { suffix = ' · 明天'; urgent = true; }
+      else if (diff > 1 && diff <= 3) { suffix = ` · ${diff}天后`; urgent = true; }
+      else if (diff > 3) { suffix = ` · ${diff}天后`; }
+      else if (diff < 0) { suffix = ' · 已过'; }
+      return `<div class="date-next ${urgent ? 'urgent' : ''}">⏰ ${escapeHtml(app.next_date)}${suffix}</div>`;
+    }
+
+    function getFilteredApplications() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const f = state.appStageFilter;
+      const list = state.applications.filter(a => {
+        if (f === 'active' && !ACTIVE_STAGES.has(a.stage)) return false;
+        else if (f === 'interviewing' && !INTERVIEW_STAGES.has(a.stage)) return false;
+        else if (f === 'starred' && !a.starred) return false;
+        else if (f !== 'all' && f !== 'active' && f !== 'interviewing' && f !== 'starred' && a.stage !== f) return false;
+
+        if (q) {
+          const hay = [
+            a.company, a.role, a.city, a.channel, a.job_type, a.salary, a.contact, a.notes,
+            (APP_STAGE_MAP[a.stage] || {}).label || ''
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const sortBy = state.appSort;
+      list.sort((a, b) => {
+        if (sortBy === 'next_asc') {
+          const da = a.next_date || '9999-99-99';
+          const db = b.next_date || '9999-99-99';
+          if (da !== db) return da.localeCompare(db);
+          return (b.applied_date || '').localeCompare(a.applied_date || '');
+        }
+        if (sortBy === 'stage_desc') {
+          const ra = (APP_STAGE_MAP[a.stage] || { rank: 0 }).rank;
+          const rb = (APP_STAGE_MAP[b.stage] || { rank: 0 }).rank;
+          if (ra !== rb) return rb - ra;
+          return (b.applied_date || '').localeCompare(a.applied_date || '');
+        }
+        if (sortBy === 'updated_desc') {
+          return (b.updated_at || '').localeCompare(a.updated_at || '');
+        }
+        // default: applied_desc
+        const cmp = (b.applied_date || '').localeCompare(a.applied_date || '');
+        if (cmp !== 0) return cmp;
+        return (b.updated_at || '').localeCompare(a.updated_at || '');
+      });
+      return list;
+    }
+
+    function renderStageOptions(selected) {
+      return APP_STAGES.map(s =>
+        `<option value="${s.id}" ${s.id === selected ? 'selected' : ''}>${s.label}</option>`
+      ).join('');
+    }
+
+    function renderApplications() {
+      if (state.appsLocked) return;
+      const apps = state.applications;
+      const total = apps.length;
+      const submitted = apps.filter(a => a.stage !== 'wishlist').length;
+      const activeCnt = apps.filter(a => ACTIVE_STAGES.has(a.stage)).length;
+      const interviewCnt = apps.filter(a => INTERVIEW_STAGES.has(a.stage)).length;
+      const offerCnt = apps.filter(a => a.stage === 'offer').length;
+      const reachedInterview = apps.filter(a => INTERVIEW_STAGES.has(a.stage) || a.stage === 'offer').length;
+      const rate = submitted ? Math.round((reachedInterview / submitted) * 100) : 0;
+
+      document.getElementById('appKpiGrid').innerHTML = `
+        <div class="kpi-card ${state.appStageFilter === 'all' ? 'active' : ''}" onclick="setAppStageFilter('all')">
+          <div class="kpi-label">📊 总记录公司</div>
+          <div class="kpi-val">${total}</div>
+          <div class="kpi-sub">已正式投递 ${submitted} 家</div>
+        </div>
+        <div class="kpi-card ${state.appStageFilter === 'active' ? 'active' : ''}" onclick="setAppStageFilter('active')">
+          <div class="kpi-label">🚀 流程推进中</div>
+          <div class="kpi-val c-blue">${activeCnt}</div>
+          <div class="kpi-sub">已投递 / 笔试 / 面试</div>
+        </div>
+        <div class="kpi-card ${state.appStageFilter === 'interviewing' ? 'active' : ''}" onclick="setAppStageFilter('interviewing')">
+          <div class="kpi-label">💬 面试中</div>
+          <div class="kpi-val c-amber">${interviewCnt}</div>
+          <div class="kpi-sub">一面 / 二面 / 三面 HR</div>
+        </div>
+        <div class="kpi-card ${state.appStageFilter === 'offer' ? 'active' : ''}" onclick="setAppStageFilter('offer')">
+          <div class="kpi-label">🎉 已拿 Offer</div>
+          <div class="kpi-val c-green">${offerCnt}</div>
+          <div class="kpi-sub">意向收藏 ${apps.filter(a => a.starred).length} 家</div>
+        </div>
+        <div class="kpi-card" onclick="setAppStageFilter('interviewing')" title="已进入面试或拿到 Offer 的数量 ÷ 已投递总数">
+          <div class="kpi-label">📈 面邀转化率</div>
+          <div class="kpi-val c-purple">${rate}%</div>
+          <div class="kpi-sub">${reachedInterview} / ${submitted || 0} 家进面</div>
+        </div>
+      `;
+
+      const chipDefs = [
+        { id: 'all', label: `全部 (${total})` },
+        { id: 'wishlist', label: `📌 待投递 (${apps.filter(a => a.stage === 'wishlist').length})` },
+        { id: 'applied', label: `📨 已投递 (${apps.filter(a => a.stage === 'applied').length})` },
+        { id: 'test', label: `📝 笔试/测评 (${apps.filter(a => a.stage === 'test').length})` },
+        { id: 'interviewing', label: `💬 面试中 (${interviewCnt})` },
+        { id: 'offer', label: `🎉 Offer (${offerCnt})` },
+        { id: 'rejected', label: `❌ 已挂 (${apps.filter(a => a.stage === 'rejected').length})` },
+        { id: 'starred', label: `⭐ 重点 (${apps.filter(a => a.starred).length})` }
+      ];
+      document.getElementById('appFilterChips').innerHTML = chipDefs.map(c =>
+        `<button class="chip ${state.appStageFilter === c.id ? 'active' : ''}" onclick="setAppStageFilter('${c.id}')">${c.label}</button>`
+      ).join('');
+
+      document.getElementById('appSortSelect').value = state.appSort;
+      document.getElementById('appViewTableBtn').classList.toggle('active', state.appViewMode === 'table');
+      document.getElementById('appViewCardBtn').classList.toggle('active', state.appViewMode === 'card');
+
+      const filtered = getFilteredApplications();
+      document.getElementById('appCountInfo').textContent = `显示 ${filtered.length} / ${total} 条`;
+
+      const container = document.getElementById('appsContainer');
+      if (!filtered.length) {
+        if (total === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>📮 还没有投递记录</h3>
+              <p style="margin-bottom:14px">直接在上方「⚡ 快速记一笔」输入公司名即可 3 秒录入，或点击下方按钮填写完整信息（含 JD 链接、薪资与面经备注）。</p>
+              <button class="btn btn-primary" onclick="openAppModal()">+ 记录第一家投递公司</button>
+            </div>`;
+        } else {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>当前筛选条件下没有投递记录</h3>
+              <p>可以切换上方进度筛选标签或清空搜索关键词。</p>
+            </div>`;
+        }
+        return;
+      }
+
+      if (state.appViewMode === 'card') {
+        container.innerHTML = `<div class="apps-card-grid">${filtered.map(a => {
+          const rowCls = a.stage === 'offer' ? 'is-offer' : (a.stage === 'rejected' || a.stage === 'withdrawn' ? 'is-rejected' : '');
+          const linkHtml = isSafeUrl(a.link)
+            ? `<a class="jd-link" href="${escapeHtml(a.link)}" target="_blank" rel="noopener noreferrer">🔗 JD 链接</a>`
+            : '';
+          return `
+            <article class="app-card ${rowCls}">
+              <div class="app-card-top">
+                <div>
+                  <div class="co-name">
+                    <button class="star-btn ${a.starred ? 'starred' : ''}" onclick="toggleAppStar('${a.id}')" title="重点意向">${a.starred ? '⭐' : '☆'}</button>
+                    <span>${escapeHtml(a.company)}</span>
+                    <span class="pill pill-tag">${escapeHtml(a.job_type || '实习')}</span>
+                    ${linkHtml}
+                  </div>
+                  <div class="co-sub" style="margin-top:4px; font-size:13px; color:var(--text-2); font-weight:500;">
+                    ${escapeHtml(a.role || '未填岗位')}
+                    ${a.salary ? `<span class="pill pill-easy">${escapeHtml(a.salary)}</span>` : ''}
+                  </div>
+                </div>
+                <select class="stage-select stage-${escapeHtml(a.stage)}" onchange="updateAppStage('${a.id}', this.value)" title="直接切换进度">
+                  ${renderStageOptions(a.stage)}
+                </select>
+              </div>
+              <div class="app-card-meta">
+                ${a.city ? `<span>📍 ${escapeHtml(a.city)}</span>` : ''}
+                ${a.channel ? `<span>🧭 ${escapeHtml(a.channel)}</span>` : ''}
+                ${a.applied_date ? `<span>📅 投递 ${escapeHtml(a.applied_date)}</span>` : ''}
+                ${a.contact ? `<span>👤 ${escapeHtml(a.contact)}</span>` : ''}
+                ${formatNextDateBadge(a)}
+              </div>
+              ${a.notes ? `<div class="app-card-notes">${escapeHtml(a.notes)}</div>` : ''}
+              <div class="app-card-foot">
+                <span>更新于 ${escapeHtml(a.updated_at || a.applied_date || '')}</span>
+                <div class="row-actions">
+                  <button class="icon-btn" onclick="openAppModal('${a.id}')">编辑</button>
+                  <button class="icon-btn" onclick="duplicateApplication('${a.id}')" title="复制一条（适合同一公司投不同部门）">复制</button>
+                  <button class="icon-btn danger" onclick="deleteApplication('${a.id}')">删除</button>
+                </div>
+              </div>
+            </article>`;
+        }).join('')}</div>`;
+        return;
+      }
+
+      // Table view
+      container.innerHTML = `
+        <div class="apps-table-wrap">
+          <table class="apps-table">
+            <thead>
+              <tr>
+                <th style="width:36px; text-align:center">⭐</th>
+                <th>公司</th>
+                <th>投递岗位 / 待遇</th>
+                <th>当前进度（可直接改）</th>
+                <th>城市 / 渠道</th>
+                <th>投递 / 面试节点</th>
+                <th>备注 / 面经</th>
+                <th style="width:136px">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(a => {
+                const rowCls = a.stage === 'offer' ? 'is-offer' : (a.stage === 'rejected' || a.stage === 'withdrawn' ? 'is-rejected' : '');
+                const linkHtml = isSafeUrl(a.link)
+                  ? `<a class="jd-link" href="${escapeHtml(a.link)}" target="_blank" rel="noopener noreferrer">🔗 JD</a>`
+                  : '';
+                const notesCell = a.notes
+                  ? `<div class="notes-preview" onclick="openAppModal('${a.id}')" title="点击查看/编辑完整备注">${escapeHtml(a.notes)}</div>`
+                  : `<span class="notes-empty" onclick="openAppModal('${a.id}')">+ 添加备注/面经</span>`;
+                return `
+                  <tr class="${rowCls}">
+                    <td style="text-align:center">
+                      <button class="star-btn ${a.starred ? 'starred' : ''}" onclick="toggleAppStar('${a.id}')" title="重点意向">${a.starred ? '⭐' : '☆'}</button>
+                    </td>
+                    <td>
+                      <div class="co-name">
+                        <span>${escapeHtml(a.company)}</span>
+                        ${linkHtml}
+                      </div>
+                      <div class="co-sub">
+                        <span class="pill pill-tag">${escapeHtml(a.job_type || '实习')}</span>
+                        ${a.contact ? `<span>👤 ${escapeHtml(a.contact)}</span>` : ''}
+                      </div>
+                    </td>
+                    <td>
+                      <div style="font-weight:600; color:var(--text)">${escapeHtml(a.role || '—')}</div>
+                      ${a.salary ? `<div class="co-sub"><span class="pill pill-easy">${escapeHtml(a.salary)}</span></div>` : ''}
+                    </td>
+                    <td>
+                      <select class="stage-select stage-${escapeHtml(a.stage)}" onchange="updateAppStage('${a.id}', this.value)">
+                        ${renderStageOptions(a.stage)}
+                      </select>
+                    </td>
+                    <td>
+                      <div>${escapeHtml(a.city || '—')}</div>
+                      ${a.channel ? `<div class="co-sub">${escapeHtml(a.channel)}</div>` : ''}
+                    </td>
+                    <td>
+                      <div class="date-main">${escapeHtml(a.applied_date || '—')}</div>
+                      ${formatNextDateBadge(a)}
+                    </td>
+                    <td>${notesCell}</td>
+                    <td>
+                      <div class="row-actions">
+                        <button class="icon-btn" onclick="openAppModal('${a.id}')">编辑</button>
+                        <button class="icon-btn" onclick="duplicateApplication('${a.id}')" title="复制该条记录">复制</button>
+                        <button class="icon-btn danger" onclick="deleteApplication('${a.id}')">删除</button>
+                      </div>
+                    </td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    async function createApplicationRecord(payload) {
+      const today = todayStr();
+      const record = {
+        id: genAppId(),
+        company: (payload.company || '').trim(),
+        role: (payload.role || '').trim(),
+        stage: payload.stage || 'applied',
+        job_type: payload.job_type || '实习',
+        city: (payload.city || '').trim(),
+        channel: (payload.channel || '').trim(),
+        applied_date: payload.applied_date || today,
+        next_date: (payload.next_date || '').trim(),
+        salary: (payload.salary || '').trim(),
+        link: (payload.link || '').trim(),
+        contact: (payload.contact || '').trim(),
+        starred: !!payload.starred,
+        notes: (payload.notes || '').trim(),
+        created_at: today,
+        updated_at: today
+      };
+      if (state.mode === 'local') {
+        const res = await fetch('/api/applications', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert('保存失败：' + (err.error || res.status));
+          return null;
+        }
+        const saved = await res.json();
+        state.applications.unshift(saved);
+        return saved;
+      } else {
+        state.applications.unshift(record);
+        saveLocalStorageApps(state.applications);
+        return record;
+      }
+    }
+
+    async function patchApplicationRecord(id, patch) {
+      const idx = state.applications.findIndex(a => a.id === id);
+      if (idx === -1) return null;
+      const merged = { ...state.applications[idx], ...patch, updated_at: todayStr() };
+      if (state.mode === 'local') {
+        const res = await fetch(`/api/applications/${encodeURIComponent(id)}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(merged)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert('更新失败：' + (err.error || res.status));
+          return null;
+        }
+        const saved = await res.json();
+        state.applications[idx] = saved;
+        return saved;
+      } else {
+        state.applications[idx] = merged;
+        saveLocalStorageApps(state.applications);
+        return merged;
+      }
+    }
+
+    async function quickAddApplication(e) {
+      e.preventDefault();
+      const companyEl = document.getElementById('quickCompany');
+      const company = companyEl.value.trim();
+      if (!company) { companyEl.focus(); return; }
+      const saved = await createApplicationRecord({
+        company,
+        role: document.getElementById('quickRole').value,
+        city: document.getElementById('quickCity').value,
+        channel: document.getElementById('quickChannel').value,
+        stage: document.getElementById('quickStage').value,
+        applied_date: todayStr()
+      });
+      if (!saved) return;
+      companyEl.value = '';
+      document.getElementById('quickRole').value = '';
+      renderSidebar();
+      renderApplications();
+      showToast(`已添加「${saved.company}」🎉`);
+      companyEl.focus();
+    }
+
+    async function updateAppStage(id, newStage) {
+      const updated = await patchApplicationRecord(id, { stage: newStage });
+      if (!updated) return;
+      renderSidebar();
+      renderApplications();
+      const label = (APP_STAGE_MAP[newStage] || {}).short || newStage;
+      showToast(`${updated.company} → ${label}`);
+    }
+
+    async function toggleAppStar(id) {
+      const app = state.applications.find(a => a.id === id);
+      if (!app) return;
+      const updated = await patchApplicationRecord(id, { starred: !app.starred });
+      if (!updated) return;
+      renderSidebar();
+      renderApplications();
+    }
+
+    async function duplicateApplication(id) {
+      const app = state.applications.find(a => a.id === id);
+      if (!app) return;
+      const copy = { ...app, role: app.role ? `${app.role} (副本)` : '', applied_date: todayStr() };
+      delete copy.id;
+      const saved = await createApplicationRecord(copy);
+      if (!saved) return;
+      renderSidebar();
+      renderApplications();
+      showToast(`已复制「${saved.company}」，可直接编辑新岗位`);
+      openAppModal(saved.id);
+    }
+
+    async function deleteApplication(id) {
+      const app = state.applications.find(a => a.id === id);
+      if (!app) return;
+      if (!confirm(`确认删除「${app.company}${app.role ? ' - ' + app.role : ''}」这条投递记录吗？`)) return;
+      if (state.mode === 'local') {
+        const res = await fetch(`/api/applications/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        if (!res.ok) { alert('删除失败'); return; }
+        state.applications = state.applications.filter(a => a.id !== id);
+      } else {
+        state.applications = state.applications.filter(a => a.id !== id);
+        saveLocalStorageApps(state.applications);
+        markAppDeletedLocally(id);
+      }
+      renderSidebar();
+      renderApplications();
+      showToast('已删除投递记录');
+    }
+
+    function openAppModal(editId = '') {
+      const modal = document.getElementById('appModalBackdrop');
+      document.getElementById('appEditId').value = editId || '';
+      if (editId) {
+        const a = state.applications.find(x => x.id === editId);
+        if (!a) return;
+        document.getElementById('appModalTitle').textContent = `编辑投递 · ${a.company}`;
+        document.getElementById('appFieldCompany').value = a.company || '';
+        document.getElementById('appFieldRole').value = a.role || '';
+        document.getElementById('appFieldStage').value = a.stage || 'applied';
+        document.getElementById('appFieldJobType').value = a.job_type || '实习';
+        document.getElementById('appFieldCity').value = a.city || '';
+        document.getElementById('appFieldAppliedDate').value = a.applied_date || todayStr();
+        document.getElementById('appFieldNextDate').value = a.next_date || '';
+        document.getElementById('appFieldChannel').value = a.channel || '';
+        document.getElementById('appFieldSalary').value = a.salary || '';
+        document.getElementById('appFieldContact').value = a.contact || '';
+        document.getElementById('appFieldLink').value = a.link || '';
+        document.getElementById('appFieldNotes').value = a.notes || '';
+        document.getElementById('appFieldStarred').checked = !!a.starred;
+      } else {
+        document.getElementById('appModalTitle').textContent = '新增投递记录';
+        document.getElementById('appFieldCompany').value = '';
+        document.getElementById('appFieldRole').value = '';
+        document.getElementById('appFieldStage').value = 'applied';
+        document.getElementById('appFieldJobType').value = '实习';
+        document.getElementById('appFieldCity').value = '';
+        document.getElementById('appFieldAppliedDate').value = todayStr();
+        document.getElementById('appFieldNextDate').value = '';
+        document.getElementById('appFieldChannel').value = '';
+        document.getElementById('appFieldSalary').value = '';
+        document.getElementById('appFieldContact').value = '';
+        document.getElementById('appFieldLink').value = '';
+        document.getElementById('appFieldNotes').value = '';
+        document.getElementById('appFieldStarred').checked = false;
+      }
+      modal.classList.add('open');
+      setTimeout(() => document.getElementById('appFieldCompany').focus(), 50);
+    }
+
+    function closeAppModal() {
+      document.getElementById('appModalBackdrop').classList.remove('open');
+    }
+
+    async function saveApplication() {
+      const id = document.getElementById('appEditId').value;
+      const company = document.getElementById('appFieldCompany').value.trim();
+      if (!company) { alert('请填写公司名称'); document.getElementById('appFieldCompany').focus(); return; }
+      const payload = {
+        company,
+        role: document.getElementById('appFieldRole').value.trim(),
+        stage: document.getElementById('appFieldStage').value,
+        job_type: document.getElementById('appFieldJobType').value,
+        city: document.getElementById('appFieldCity').value.trim(),
+        applied_date: document.getElementById('appFieldAppliedDate').value || todayStr(),
+        next_date: document.getElementById('appFieldNextDate').value,
+        channel: document.getElementById('appFieldChannel').value.trim(),
+        salary: document.getElementById('appFieldSalary').value.trim(),
+        contact: document.getElementById('appFieldContact').value.trim(),
+        link: document.getElementById('appFieldLink').value.trim(),
+        notes: document.getElementById('appFieldNotes').value.trim(),
+        starred: document.getElementById('appFieldStarred').checked
+      };
+      const saved = id
+        ? await patchApplicationRecord(id, payload)
+        : await createApplicationRecord(payload);
+      if (!saved) return;
+      closeAppModal();
+      renderSidebar();
+      renderApplications();
+      showToast(id ? `已更新「${saved.company}」` : `已保存「${saved.company}」`);
+    }
+
+    function csvEscape(val) {
+      const s = String(val == null ? '' : val);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportApplications(fmt) {
+      if (state.appsLocked) { showToast('请先输入口令解锁投递记录'); return; }
+      const apps = state.applications;
+      let blob, filename;
+      if (fmt === 'json') {
+        const payload = { version: 1, updated_at: new Date().toISOString(), applications: apps };
+        blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        filename = `job_applications_${todayStr()}.json`;
+      } else {
+        const header = ['公司', '岗位', '类型', '当前进度', '投递日期', '下次面试/截止', '城市', '投递渠道', '薪资/待遇', '内推/HR联系', '重点意向', '投递链接', '备注与面经'];
+        const rows = [header.map(csvEscape).join(',')];
+        for (const a of apps) {
+          rows.push([
+            a.company, a.role, a.job_type || '实习',
+            (APP_STAGE_MAP[a.stage] || {}).short || a.stage,
+            a.applied_date, a.next_date, a.city, a.channel,
+            a.salary, a.contact, a.starred ? '是' : '', a.link, a.notes
+          ].map(csvEscape).join(','));
+        }
+        blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        filename = `job_applications_${todayStr()}.csv`;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`已导出 ${filename}`);
+    }
+
+    async function importApplicationsFile(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.applications) ? parsed.applications : null);
+        if (!incoming) { alert('JSON 文件格式不正确，需要包含投递记录数组'); return; }
+        const valid = incoming.filter(x => x && typeof x === 'object' && String(x.company || '').trim());
+        if (!valid.length) { alert('文件中没有有效的投递记录'); return; }
+        if (state.mode === 'local') {
+          const res = await fetch('/api/applications/import', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: 'merge', applications: valid })
+          });
+          if (!res.ok) { alert('导入失败'); return; }
+          const result = await res.json();
+          state.applications = result.applications || [];
+          showToast(`成功导入/合并 ${result.imported} 条投递记录`);
+        } else {
+          const map = new Map(state.applications.map(a => [a.id, a]));
+          let cnt = 0;
+          for (const raw of valid) {
+            const id = String(raw.id || genAppId());
+            map.set(id, {
+              id,
+              company: String(raw.company || '').trim(),
+              role: String(raw.role || '').trim(),
+              stage: APP_STAGE_MAP[raw.stage] ? raw.stage : 'applied',
+              job_type: String(raw.job_type || '实习').trim() || '实习',
+              city: String(raw.city || '').trim(),
+              channel: String(raw.channel || '').trim(),
+              applied_date: String(raw.applied_date || todayStr()).trim(),
+              next_date: String(raw.next_date || '').trim(),
+              salary: String(raw.salary || '').trim(),
+              link: String(raw.link || '').trim(),
+              contact: String(raw.contact || '').trim(),
+              starred: !!raw.starred,
+              notes: String(raw.notes || '').trim(),
+              created_at: String(raw.created_at || todayStr()),
+              updated_at: String(raw.updated_at || todayStr())
+            });
+            cnt++;
+          }
+          state.applications = Array.from(map.values());
+          saveLocalStorageApps(state.applications);
+          showToast(`成功导入/合并 ${cnt} 条投递记录`);
+        }
+        renderSidebar();
+        renderApplications();
+      } catch (err) {
+        alert('解析 JSON 失败：' + err.message);
+      }
+    }
+
+    function toggleQuizMode() {
+      state.quizMode = !state.quizMode;
+      state.revealedIds.clear();
+      const btn = document.getElementById('quizToggleBtn');
+      btn.classList.toggle('active', state.quizMode);
+      btn.textContent = state.quizMode ? '🧠 背诵自测：开' : '🧠 背诵自测：关';
+      renderFeed();
+    }
+
+    function revealCard(id) {
+      state.revealedIds.add(id);
+      renderFeed();
+    }
+
+    async function toggleStar(id) {
+      const it = state.items.find(x => x.id === id);
+      if (!it) return;
+      const next = !it.starred;
+      if (state.mode === 'local') {
+        const res = await fetch(`/api/items/${encodeURIComponent(id)}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ starred: next })
+        });
+        if (!res.ok) return;
+      } else {
+        savePublicProgress(id, { starred: next });
+      }
+      it.starred = next;
+      renderAll();
+    }
+
+    async function toggleStatus(id) {
+      const it = state.items.find(x => x.id === id);
+      if (!it) return;
+      const next = it.status === 'mastered' ? 'review' : 'mastered';
+      if (state.mode === 'local') {
+        const res = await fetch(`/api/items/${encodeURIComponent(id)}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: next })
+        });
+        if (!res.ok) return;
+      } else {
+        savePublicProgress(id, { status: next });
+      }
+      it.status = next;
+      renderAll();
+      showToast(next === 'mastered' ? '已标记为掌握 🎉' : '已移回待复习');
+    }
+
+    async function deleteItem(id) {
+      if (state.mode !== 'local') return;
+      if (!confirm('确认删除这条记录吗？（会同步从本地 data.json 删除）')) return;
+      const res = await fetch(`/api/items/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (res.ok) {
+        state.items = state.items.filter(x => x.id !== id);
+        renderAll();
+        showToast('已删除');
+      }
+    }
+
+    function onCategoryChange() {
+      const cat = document.getElementById('fieldCategory').value;
+      const hasSec = cat === 'project1' || cat === 'project2';
+      document.getElementById('sectionFieldWrap').style.display = hasSec ? 'flex' : 'none';
+      document.getElementById('tagsFieldWrap').style.gridColumn = hasSec ? 'span 2' : '';
+      document.getElementById('lcExtraRow').style.display = cat === 'leetcode' ? 'grid' : 'none';
+    }
+
+    function openModal(editId = '') {
+      if (state.mode !== 'local') return;
+      const modal = document.getElementById('modalBackdrop');
+      document.getElementById('editId').value = editId || '';
+      if (editId) {
+        const it = state.items.find(x => x.id === editId);
+        if (!it) return;
+        document.getElementById('modalTitle').textContent = '编辑记录';
+        document.getElementById('fieldCategory').value = it.category || 'glossary';
+        document.getElementById('fieldSection').value = it.section || 'interview';
+        document.getElementById('fieldTags').value = (it.tags || []).join(', ');
+        document.getElementById('fieldLcNum').value = it.lc_number || '';
+        document.getElementById('fieldDifficulty').value = it.difficulty || 'Medium';
+        document.getElementById('fieldTitle').value = it.title || '';
+        document.getElementById('fieldQuestion').value = it.question || '';
+        document.getElementById('fieldAnswer').value = it.answer || '';
+        document.getElementById('fieldStarred').checked = !!it.starred;
+        document.getElementById('fieldMastered').checked = it.status === 'mastered';
+      } else {
+        document.getElementById('modalTitle').textContent = '新增记录';
+        const defaultCat = state.activeCategory === 'all' ? 'glossary' : state.activeCategory;
+        document.getElementById('fieldCategory').value = defaultCat;
+        document.getElementById('fieldSection').value = state.activeSection !== 'all' ? state.activeSection : 'overview';
+        document.getElementById('fieldTags').value = '';
+        document.getElementById('fieldLcNum').value = '';
+        document.getElementById('fieldDifficulty').value = 'Medium';
+        document.getElementById('fieldTitle').value = '';
+        document.getElementById('fieldQuestion').value = '';
+        document.getElementById('fieldAnswer').value = '';
+        document.getElementById('fieldStarred').checked = false;
+        document.getElementById('fieldMastered').checked = false;
+      }
+      onCategoryChange();
+      modal.classList.add('open');
+      setTimeout(() => document.getElementById('fieldTitle').focus(), 50);
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    async function saveItem() {
+      if (state.mode !== 'local') return;
+      const id = document.getElementById('editId').value;
+      const cat = document.getElementById('fieldCategory').value;
+      const payload = {
+        category: cat,
+        section: (cat === 'project1' || cat === 'project2') ? document.getElementById('fieldSection').value : '',
+        title: document.getElementById('fieldTitle').value.trim(),
+        question: document.getElementById('fieldQuestion').value.trim(),
+        answer: document.getElementById('fieldAnswer').value.trim(),
+        tags: document.getElementById('fieldTags').value,
+        starred: document.getElementById('fieldStarred').checked,
+        status: document.getElementById('fieldMastered').checked ? 'mastered' : 'review',
+        lc_number: document.getElementById('fieldLcNum').value.trim(),
+        difficulty: document.getElementById('fieldDifficulty').value
+      };
+      if (!payload.title) { alert('请填写标题'); return; }
+      const url = id ? `/api/items/${encodeURIComponent(id)}` : '/api/items';
+      const method = id ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert('保存失败：' + (err.error || res.status));
+        return;
+      }
+      closeModal();
+      await loadData();
+      showToast(id ? '修改已保存到 data.json' : '新记录已保存到 data.json');
+    }
+
+    // Pure client-side export so it works identically in both local AND public static hosting!
+    function exportNotes(fmt) {
+      let blob, filename;
+      if (fmt === 'json') {
+        const payload = { version: 2, updated_at: new Date().toISOString(), categories: state.categories, items: state.items };
+        blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        filename = 'interview_hub_backup.json';
+      } else {
+        const items = getFilteredItems();
+        const catMap = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
+        const secMap = { overview: '项目介绍', interview: '面试准备' };
+        const lines = ['# 面试复盘与项目知识库导出', ''];
+        for (const it of items) {
+          const meta = [catMap[it.category] || it.category, secMap[it.section] || ''].filter(Boolean).join(' · ');
+          lines.push(`## ${it.starred ? '⭐ ' : ''}${it.title}（${meta}）`);
+          if (it.question) lines.push(`> ${it.question}`);
+          lines.push('', it.answer || '', '', '---', '');
+        }
+        blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+        filename = `interview_notes_${state.activeCategory}.md`;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`已导出 ${filename}`);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('hub_theme', theme);
+      document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️ 切换浅色模式' : '🌙 切换深色模式';
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(cur);
+    }
+
+    document.addEventListener('keydown', e => {
+      const tag = document.activeElement.tagName;
+      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      } else if (e.key === 'Escape') {
+        closeModal();
+        closeAppModal();
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#applications' && state.activeView !== 'applications') {
+        state.activeView = 'applications';
+        renderAll();
+      }
+    });
+
+    applyTheme(localStorage.getItem('hub_theme') || 'light');
+    loadData();
+  </script>
+</body>
+</html>
