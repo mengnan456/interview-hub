@@ -234,6 +234,7 @@
     .pill-cat { background: var(--primary-soft); color: var(--primary); }
     .pill-overview { background: var(--teal-soft); color: var(--teal); }
     .pill-interview { background: var(--purple-soft); color: var(--purple); }
+    .pill-sprint { background: var(--amber-soft); color: var(--amber); }
     .pill-easy { background: var(--green-soft); color: var(--green); }
     .pill-medium { background: var(--amber-soft); color: var(--amber); }
     .pill-hard { background: var(--red-soft); color: var(--red); }
@@ -893,6 +894,7 @@
             <select id="fieldSection">
               <option value="overview">📄 项目介绍（给他人展示）</option>
               <option value="interview">🎯 面试准备（高频追问自测）</option>
+              <option value="sprint">🔥 面试冲刺（考前速刷）</option>
             </select>
           </div>
           <div class="field" id="tagsFieldWrap">
@@ -960,7 +962,8 @@
     };
     const SEC_ICONS = {
       overview: '📄',
-      interview: '🎯'
+      interview: '🎯',
+      sprint: '🔥'
     };
     const PROGRESS_STORAGE_KEY = 'interview_hub_public_progress_v2';
     const APPS_STORAGE_KEY = 'interview_hub_applications_v1';
@@ -1586,7 +1589,7 @@
       }
 
       const catMap = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
-      const secLabelMap = { overview: '📄 项目介绍', interview: '🎯 面试准备' };
+      const secLabelMap = { overview: '📄 项目介绍', interview: '🎯 面试准备', sprint: '🔥 面试冲刺' };
       const isLocal = state.mode === 'local';
 
       feed.innerHTML = items.map(it => {
@@ -2442,7 +2445,7 @@
       } else {
         const items = getFilteredItems();
         const catMap = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
-        const secMap = { overview: '项目介绍', interview: '面试准备' };
+        const secMap = { overview: '项目介绍', interview: '面试准备', sprint: '面试冲刺' };
         const lines = ['# 面试复盘与项目知识库导出', ''];
         for (const it of items) {
           const meta = [catMap[it.category] || it.category, secMap[it.section] || ''].filter(Boolean).join(' · ');
