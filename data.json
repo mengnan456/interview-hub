@@ -1,9 +1,16 @@
 {
   "version": 2,
-  "updated_at": "2026-12-04T23:23:23",
+  "updated_at": "2026-12-05T19:26:10",
   "site_title": "AI Agent 面试复盘与项目展示站",
   "site_subtitle": "名词解释全解 · 项目架构展示 · 面试高频自测 · 力扣刷题记录",
   "categories": [
+    {
+      "id": "sprint",
+      "name": "面试冲刺准备",
+      "icon": "rocket",
+      "description": "1–2 分钟项目口播简介与模拟面试深挖真题，考前速刷",
+      "sections": []
+    },
     {
       "id": "glossary",
       "name": "名词解释",
@@ -1973,6 +1980,61 @@
       "starred": true,
       "created_at": "2026-12-04",
       "updated_at": "2026-12-04"
+    },
+    {
+      "id": "sp-01",
+      "category": "sprint",
+      "section": "",
+      "title": "01. 项目 1（一语成策）1 分钟口播简介",
+      "question": "请用 1 分钟左右快速介绍一下你的「一语成策」组合优化 Agent 项目。",
+      "answer": "我们的项目叫“一语成策”，是一个面向非专业用户的组合优化 Agent。用户可以用自然语言描述任务分配、资源配置等需求，系统通过多轮对话明确优化目标、补齐数据和约束，再把需求转换成数学模型，调用求解器计算，最后用自然语言给出方案。\n\n我主要负责从用户输入到建模前的 Agent 流程。我用 vLLM 在本地部署了 Qwen3-32B-AWQ，让模型负责理解需求、抽取信息，并通过工具调用选择下一步动作。我也参与搭建了 LangGraph 流程，用它维护建模草稿和执行状态，支持多轮追问、条件修改，以及会话中断后的恢复。\n\n草稿通过校验后，后端会将它转换为统一的优化表示，再编译成 QUBO。这种数学形式可以对接量子退火等求解方法。求解完成后，系统复核结果，再把方案返回给用户。",
+      "tags": [
+        "口播简介",
+        "项目1",
+        "一语成策",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05"
+    },
+    {
+      "id": "sp-02",
+      "category": "sprint",
+      "section": "",
+      "title": "02. 项目 2（PaperQA2 科研 Agent）1 分钟口播简介（~260 字版）",
+      "question": "请用 1 分钟左右快速介绍一下你的 PaperQA2 科研文献问答与创新点查重 Agent 项目。",
+      "answer": "这个项目是基于开源 PaperQA2 二开的科研文献精读与创新点查重 Agent，主要解决两个痛点：一是快速精读本地几十篇 PDF 并精准标出物理页码；二是把新的中文研究想法跨中英文核查，判断本地库和全网文献里有没有人做过。\n\n我主要负责国产模型适配、核心查重链路、检索提速和反幻觉护栏。我接入了 DeepSeek 和百炼向量模型，把原版每次提问全盘重扫 PDF 改成 MD5 增量入库和复用预计算向量，并加了跨领域防污染门控；查重链路中，我实现了本地与 Crossref、arXiv 的并行召回、去重消歧和三级摘要补全，并用 Python 做原句逐字校验和非原创降级，还修掉了批量入库遇 429 限流崩溃等源码 Bug。\n\n实测 80 篇 PDF 检索提速 18 倍、Recall@5 升至 90%；36 题跨学科盲测里本地命中 100%、全网提升 5.5 倍、防污染达 94.7%。",
+      "tags": [
+        "口播简介",
+        "项目2",
+        "PaperQA2",
+        "必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05"
+    },
+    {
+      "id": "sp-03",
+      "category": "sprint",
+      "section": "",
+      "title": "03. 模拟真题：原文写“没有采用”，最终回答却说“采用了”，如何靠中间记录定责？",
+      "question": "你说希望模型在 100 字摘要里保留“没有采用”这样的否定词，但这只是期望，不是验证过的结果。如果最终回答说论文采用了某个机制，回看原文却是“没有采用”，你们现在能拿出哪些中间记录，判断错误发生在摘要压缩还是最终回答阶段？",
+      "answer": "### 1. 先坦诚现状：内存里有三层全量对象，但离线日志目前有真实缺口\n- **离线日志现状（绝不硬吹）**：目前落盘到 `.cache/traces/*.json` 的追踪文件只存了 `tool_history`、`evidence_count`、`total_tokens`；`evals/local_qa_eval/runs/` 也只存了页码标签和最终 `answer`，**目前确实没有把 100 字摘要正文持久化落盘**，所以单靠历史日志文件没法事后直接定责，这是当前可观测性上的真实缺口。\n- **运行时内存已有全套三层对象**：单次运行返回的 `result.session`（`PQASession`）内存对象里，PaperQA2 完整保留了：\n  1. **原始分块**：`c.text.text`（原始 5000 字 PDF 切片）+ `c.text.name`（PDF 页码）\n  2. **中间 100 字摘要与打分**：`c.context`（`summary_llm` 压缩产物）+ `c.score`（0–10 分）+ `c.id`\n  3. **最终回答与引用键**：`session.raw_answer`（带具体引用到的 `c.id`）和 `session.answer`\n\n### 2. 三层对照，一刀切开 3 种锅\n顺着 `session.raw_answer` 里引用的 `c.id`，把 `(原文块 c.text.text, 100 字摘要 c.context, 最终回答)` 并排对照：\n| 现象 | 定责阶段 | 根因 |\n|---|---|---|\n| 原文写“没有采用”，但 `c.context` 已写成“采用了”或吞掉否定词 | **摘要压缩阶段（`summary_llm`）** | 有损压缩丢失极性/否定词 |\n| 原文和 `c.context` 都写了“没有采用”，但 `session.answer` 写成“采用了” | **最终生成阶段（`gen_answer`）** | 主模型受预训练先验误导或多条证据误合并 |\n| 含“没有采用”的原段压根没进 Top-5（`answer_max_sources=5`） | **召回 / 打分过滤阶段** | 向量漏捞或 `summary_llm` 给否定段打分太低被挤掉 |\n\n### 3. 工程闭环：如何立刻补齐日志 + 把“期望”变成“验证结果”\n1. **补齐 Trace 落盘（5 行代码）**：在 `ask_local.py` 的 `build_run_trace()` 里增加 `contexts_dump`，把每条的 `{id, source_location, score, summary_text, raw_chunk_preview, used_in_answer}` 一并落盘，以后 Bad Case 无需重跑即可一秒定责。\n2. **建否定/转折专项对抗评测集**：挑 15–20 道带 `do not use / without / unlike prior work` 的论文题，分别测出**摘要极性翻转率**和**生成极性翻转率**，用数据说话。\n3. **针对性治理与 Trade-off**：若确认主要错在摘要压缩——① 让 `summary_llm` 同时输出**摘要 + 1 句原文逐字摘录（Exact Quote）**透传给主模型；② 单篇精读且上下文预算充足时，直接开 PaperQA2 自带的 `evidence_skip_summary=True` **跳过 100 字二次压缩**，用少量输入 Token 换掉中间层语义反转风险。",
+      "tags": [
+        "模拟真题",
+        "Error Analysis",
+        "可观测性",
+        "否定词反转",
+        "科磕必背"
+      ],
+      "status": "review",
+      "starred": true,
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05"
     }
   ]
 }
