@@ -2435,33 +2435,108 @@
       showToast(id ? '修改已保存到 data.json' : '新记录已保存到 data.json');
     }
 
-    // Pure client-side export so it works identically in both local AND public static hosting!
-    function exportNotes(fmt) {
-      let blob, filename;
-      if (fmt === 'json') {
-        const payload = { version: 2, updated_at: new Date().toISOString(), categories: state.categories, items: state.items };
-        blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-        filename = 'interview_hub_backup.json';
-      } else {
-        const items = getFilteredItems();
-        const catMap = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
-        const secMap = { overview: '项目介绍', interview: '面试准备', sprint: '面试冲刺' };
-        const lines = ['# 面试复盘与项目知识库导出', ''];
-        for (const it of items) {
-          const meta = [catMap[it.category] || it.category, secMap[it.section] || ''].filter(Boolean).join(' · ');
-          lines.push(`## ${it.starred ? '⭐ ' : ''}${it.title}（${meta}）`);
-          if (it.question) lines.push(`> ${it.question}`);
-          lines.push('', it.answer || '', '', '---', '');
+    function buildCategoryMarkdown(title, subtitle, items, bySection) {
+      const secOrder = ['overview', 'interview', 'sprint'];
+      const secTitles = {
+        overview: '一、项目介绍（架构、模块与量化实验）',
+        interview: '二、面试准备（高频追问与深度问答）',
+        sprint: '三、面试冲刺（口播简介与模拟真题）'
+      };
+      const lines = [
+        `# ${title}`,
+        '',
+        `> ${subtitle} ｜ 导出时间：${todayStr()} ｜ 共 ${items.length} 条`,
+        '',
+        '## 目录速览',
+        ''
+      ];
+
+      function appendItems(list, headingPrefix) {
+        for (const it of list) {
+          const tags = (it.tags || []).join(', ');
+          lines.push(`${headingPrefix} ${it.starred ? '⭐ ' : ''}${it.title} (\`${it.id}\`)`);
+          if (tags) lines.push(`- **标签**：${tags}`);
+          if (it.question) lines.push(`- **问题 / 导语**：${it.question}`);
+          lines.push('', (it.answer || '').trim(), '', '---', '');
         }
-        blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
-        filename = `interview_notes_${state.activeCategory}.md`;
       }
+
+      if (bySection) {
+        for (const sec of secOrder) {
+          const sub = items.filter(it => (it.section || '') === sec);
+          if (!sub.length) continue;
+          lines.push(`- **${secTitles[sec]}**（${sub.length} 条）`);
+          for (const it of sub) lines.push(`  - \`${it.id}\` ${it.title}`);
+        }
+        lines.push('', '---', '');
+        for (const sec of secOrder) {
+          const sub = items.filter(it => (it.section || '') === sec);
+          if (!sub.length) continue;
+          lines.push(`## ${secTitles[sec]}（${sub.length} 条）`, '');
+          appendItems(sub, '###');
+        }
+      } else {
+        for (const it of items) lines.push(`- \`${it.id}\` ${it.title}`);
+        lines.push('', '---', '');
+        appendItems(items, '##');
+      }
+      return lines.join('\n');
+    }
+
+    function triggerDownload(blob, filename) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = filename;
       a.click();
-      URL.revokeObjectURL(a.href);
-      showToast(`已导出 ${filename}`);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    // Pure client-side export so it works identically in both local AND public static hosting!
+    function exportNotes(fmt) {
+      if (fmt === 'json') {
+        const payload = { version: 2, updated_at: new Date().toISOString(), categories: state.categories, items: state.items };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        triggerDownload(blob, 'interview_hub_backup.json');
+        showToast('已导出 interview_hub_backup.json');
+        return;
+      }
+
+      const fileMeta = {
+        sprint:   { file: '01_面试冲刺准备.md',               title: '面试冲刺准备（自我介绍 · 项目口播 · 模拟真题）', sub: '考前速刷总览', bySec: false },
+        glossary: { file: '02_名词解释全解.md',               title: 'AI Agent 与 RAG 核心名词解释全解',              sub: '核心技术概念全解', bySec: false },
+        project1: { file: '03_项目1_一语成策_QLLM-Agent.md',  title: '项目 1：一语成策 QLLM-Agent',                   sub: '按项目介绍 / 面试准备 / 面试冲刺分节整理', bySec: true },
+        project2: { file: '04_项目2_PaperQA2_科研文献Agent.md', title: '项目 2：PaperQA2 科研文献问答与查重 Agent',    sub: '按项目介绍 / 面试准备 / 面试冲刺分节整理', bySec: true },
+        leetcode: { file: '05_力扣刷题记录.md',               title: '力扣刷题记录',                                  sub: '刷题沉淀', bySec: false }
+      };
+
+      const items = getFilteredItems();
+      if (state.activeCategory === 'all') {
+        const catsToExport = ['sprint', 'glossary', 'project1', 'project2', 'leetcode'].filter(cid =>
+          items.some(it => it.category === cid)
+        );
+        catsToExport.forEach((cid, idx) => {
+          const meta = fileMeta[cid];
+          const subset = items.filter(it => it.category === cid);
+          const md = buildCategoryMarkdown(meta.title, meta.sub, subset, meta.bySec);
+          const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+          setTimeout(() => triggerDownload(blob, meta.file), idx * 260);
+        });
+        showToast(`已按模块拆分导出 ${catsToExport.length} 份 MD 文件`);
+      } else {
+        const meta = fileMeta[state.activeCategory] || {
+          file: `interview_notes_${state.activeCategory}.md`,
+          title: state.activeCategory,
+          sub: '面试知识库导出',
+          bySec: false
+        };
+        const md = buildCategoryMarkdown(meta.title, meta.sub, items, meta.bySec && state.activeSection === 'all');
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const fname = state.activeSection !== 'all'
+          ? meta.file.replace(/\.md$/, `_${state.activeSection}.md`)
+          : meta.file;
+        triggerDownload(blob, fname);
+        showToast(`已导出 ${fname}`);
+      }
     }
 
     function applyTheme(theme) {
